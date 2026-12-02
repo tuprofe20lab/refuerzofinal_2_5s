@@ -1,0 +1,1767 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <link rel="icon" href="data:,">
+    <title>TuProfe20 Lab · Refuerzo Final de Matemática (Parte 2)</title>
+
+    <!-- Tailwind CSS, React 18, ReactDOM y Babel -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+    <!-- KaTeX para fórmulas matemáticas nítidas -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap');
+
+        html, body { margin: 0; padding: 0; background: #0a0322; }
+        body { font-family: 'Nunito', sans-serif; overflow-x: hidden; -webkit-tap-highlight-color: transparent; color: #fff; }
+        button { user-select: none; -webkit-user-select: none; min-height: 44px; min-width: 44px; }
+        html { font-size: clamp(14px, min(calc(5px + 0.83vw), calc(3px + 1.75vh)), 38px); -webkit-text-size-adjust: 100%; text-size-adjust: 100%; max-width: 100%; overflow-x: hidden; }
+
+        /* Fondo neón principal TuProfe20 Lab */
+        .app-bg {
+            background:
+                radial-gradient(circle at 12% 18%, rgba(255, 0, 170, 0.35), transparent 38%),
+                radial-gradient(circle at 88% 12%, rgba(0, 229, 255, 0.30), transparent 40%),
+                radial-gradient(circle at 70% 92%, rgba(198, 255, 0, 0.16), transparent 42%),
+                linear-gradient(135deg, #0a0322 0%, #1b0a52 45%, #33084f 100%);
+        }
+        .blob { position: absolute; width: 42vmax; height: 42vmax; border-radius: 9999px; filter: blur(90px); opacity: 0.24; animation: blobMove 20s ease-in-out infinite; }
+        @keyframes blobMove { 0%,100% { transform: translate(0,0) scale(1); } 33% { transform: translate(6vw,-4vh) scale(1.1); } 66% { transform: translate(-5vw,5vh) scale(0.92); } }
+
+        .neon-text { background: linear-gradient(90deg, #00f0ff, #ff3df2, #ffe600); -webkit-background-clip: text; background-clip: text; color: transparent; }
+        .neon-text-big { background: linear-gradient(90deg, #00f0ff 0%, #ff3df2 40%, #ff9a00 70%, #c6ff00 100%); background-size: 200% auto; -webkit-background-clip: text; background-clip: text; color: transparent; animation: shine 6s linear infinite; filter: drop-shadow(0 0 18px rgba(255, 61, 242, 0.45)); }
+        @keyframes shine { to { background-position: 200% center; } }
+
+        @keyframes floatUp { 0% { transform: translateY(105vh) rotate(0deg); } 100% { transform: translateY(-110vh) rotate(360deg); } }
+        @keyframes slideInRight { 0% { opacity: 0; transform: translateX(14px); } 100% { opacity: 1; transform: translateX(0); } }
+        @keyframes popIn { 0% { opacity: 0; transform: scale(0.6); } 70% { opacity: 1; transform: scale(1.08); } 100% { transform: scale(1); } }
+        @keyframes fadeUp { 0% { opacity: 0; transform: translateY(10px); } 100% { opacity: 1; transform: translateY(0); } }
+        @keyframes robotFloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+        @keyframes robotThinkTilt { 0%, 100% { transform: rotate(0deg); } 50% { transform: rotate(6deg) translateY(-3px); } }
+        @keyframes robotJump { 0%, 100% { transform: translateY(0); } 30% { transform: translateY(-14px); } }
+        @keyframes robotTalkArmL { 0%, 100% { transform: rotate(45deg); } 50% { transform: rotate(95deg); } }
+        @keyframes robotTalkArmR { 0%, 100% { transform: rotate(-45deg); } 50% { transform: rotate(-95deg); } }
+        @keyframes confettiExplosion { 0% { transform: translate(0,0) scale(1) rotate(0deg); opacity: 1; } 80% { opacity: 1; } 100% { transform: translate(var(--tx), var(--ty)) scale(0) rotate(var(--rot)); opacity: 0; } }
+        @keyframes finalGlowNeon { 0%, 100% { box-shadow: 0 0 10px rgba(16,185,129,0.45); } 50% { box-shadow: 0 0 28px rgba(198,255,0,0.9); } }
+        @keyframes neonPulse { 0%, 100% { filter: drop-shadow(0 0 3px rgba(255,61,242,0.6)); } 50% { filter: drop-shadow(0 0 10px rgba(255,61,242,1)); } }
+
+        .animate-floatUp { animation: floatUp linear infinite; }
+        .animate-slideInRight { animation: slideInRight 0.3s ease-out forwards; }
+        .animate-popIn { animation: popIn 0.45s cubic-bezier(.2,.9,.3,1.3) both; }
+        .animate-fadeUp { animation: fadeUp 0.35s ease-out both; }
+        .animate-robotFloat { animation: robotFloat 3s ease-in-out infinite; }
+        .animate-robotThinkTilt { animation: robotThinkTilt 2s ease-in-out infinite; }
+        .animate-robotJump { animation: robotJump 1s cubic-bezier(0.28, 0.84, 0.42, 1) infinite; }
+        .animate-robotTalkArmL { animation: robotTalkArmL 0.6s ease-in-out infinite; }
+        .animate-robotTalkArmR { animation: robotTalkArmR 0.6s ease-in-out infinite 0.1s; }
+        .animate-confettiExplosion { animation: confettiExplosion 1.8s cubic-bezier(0.25, 1, 0.5, 1) forwards; }
+        .animate-finalGlowNeon { animation: finalGlowNeon 1.6s ease-in-out infinite; }
+        .glow-pulse { animation: neonPulse 1.4s ease-in-out infinite; }
+
+        .thin-scroll::-webkit-scrollbar { width: 8px; height: 8px; }
+        .thin-scroll::-webkit-scrollbar-thumb { background: rgba(124,58,237,0.45); border-radius: 9999px; }
+        .thin-scroll { scrollbar-width: thin; scrollbar-color: rgba(124,58,237,0.45) transparent; }
+
+        .safe-x { padding-left: max(0.6rem, env(safe-area-inset-left)); padding-right: max(0.6rem, env(safe-area-inset-right)); }
+        .safe-t { padding-top: max(0.5rem, env(safe-area-inset-top)); }
+        .safe-b { padding-bottom: max(0.4rem, env(safe-area-inset-bottom)); }
+        .screen-min { min-height: 100vh; min-height: 100dvh; }
+
+        /* Selector superior de los 30 ejercicios: 2 filas de 15 en desktop */
+        .ex-nav { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 0.28rem; }
+        @media (min-width: 640px) { .ex-nav { grid-template-columns: repeat(10, minmax(0, 1fr)); } }
+        @media (min-width: 1024px) { .ex-nav { grid-template-columns: repeat(15, minmax(0, 1fr)); } }
+
+        /* Disposición estrictamente 50/50 en desktop y horizontal */
+        .split { display: flex; flex-direction: column; }
+        .split-side { width: 100%; border-top: 3px solid #fff; }
+        .scene-h { height: auto; }
+        @media (min-width: 1024px), (orientation: landscape) and (min-width: 640px) {
+            .split { flex-direction: row; }
+            .split-main { width: 50%; flex: 0 0 50%; min-width: 0; }
+            .split-side { width: 50%; flex: 0 0 50%; max-width: 50%; border-top: 0; border-left: 3px solid #fff; }
+        }
+        @media (min-width: 1024px) and (min-height: 620px) {
+            .lab-shell { height: 100vh; height: 100dvh; }
+            .lab-main { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; }
+            .stage { flex: 1 1 0; min-height: 0; }
+            .split { flex: 1 1 0; min-height: 0; }
+            .split-main, .split-side { min-height: 0; }
+            .scroll-y { overflow-y: auto; }
+            .scene-h { height: 100%; }
+        }
+        @media (orientation: landscape) and (max-height: 619px) and (min-width: 640px) {
+            .split { height: calc(100vh - 1rem); height: calc(100dvh - 1rem); }
+            .split-main, .split-side { min-height: 0; }
+            .scroll-y { overflow-y: auto; }
+            .scene-h { height: 100%; }
+            .hide-short { display: none !important; }
+        }
+
+        .viz-box { aspect-ratio: var(--ar); width: 100%; max-height: 66vh; }
+        @media (min-width: 1024px) and (min-height: 620px) { .viz-box { aspect-ratio: auto; flex: 1 1 0; min-height: 8rem; max-height: none; } }
+        @media (orientation: landscape) and (max-height: 619px) and (min-width: 640px) { .viz-box { aspect-ratio: auto; flex: 1 1 0; min-height: 10rem; max-height: none; } }
+
+        /* KaTeX con opacidad 100% y texto oscuro nítido */
+        .katex { font-weight: 800 !important; }
+        .katex-display { margin: 0 !important; padding: 0 !important; }
+        .m-step .katex { font-size: clamp(1.02rem, 1.25vw, 1.3rem) !important; color: #0f172a !important; }
+        .m-final .katex { font-size: clamp(1.08rem, 1.35vw, 1.45rem) !important; color: #065f46 !important; }
+        .m-head .katex { font-size: 1.12em !important; color: #ffe600 !important; }
+        .m-dark .katex { color: #0f172a !important; }
+        .m-white .katex { color: #ffffff !important; }
+        .m-inline .katex { font-size: 1.05em !important; }
+        .m-card .katex { font-size: 0.98rem !important; color: #0f172a !important; }
+        .tex-wrap { max-width: 100%; overflow-wrap: anywhere; line-height: 2.05; }
+        .tex-wrap .katex { white-space: normal; }
+
+        svg text { font-family: 'Nunito', sans-serif; font-weight: 900; paint-order: stroke; }
+        .geo-t { transition: opacity 0.4s ease, stroke-width 0.3s; }
+        .geo-in { animation: fadeUp 0.4s ease-out both; }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect, useRef, memo, useCallback, useMemo } = React;
+        const R = String.raw;
+
+        // =========================================================================
+        // 1. ICONOS SVG INLINE
+        // =========================================================================
+        const Icon = ({ paths, className = "", size = 22, fill = "none", strokeWidth = "2.5" }) => (
+            <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill={fill} stroke="currentColor" strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round" className={className} dangerouslySetInnerHTML={{ __html: paths }} />
+        );
+        const VolumeX = (p) => <Icon {...p} paths='<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/>' />;
+        const Volume2 = (p) => <Icon {...p} paths='<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>' />;
+        const Rocket = (p) => <Icon {...p} paths='<path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"/><path d="m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"/><path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 0 5 0"/><path d="M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5"/>' />;
+        const Home = (p) => <Icon {...p} paths='<path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/>' />;
+        const ChevronLeft = (p) => <Icon {...p} paths='<polyline points="15 18 9 12 15 6"/>' />;
+        const ChevronRight = (p) => <Icon {...p} paths='<polyline points="9 18 15 12 9 6"/>' />;
+        const BookIcon = (p) => <Icon {...p} paths='<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>' />;
+
+        // =========================================================================
+        // 2. AUDIO CONTROLLER (WEB AUDIO API)
+        // =========================================================================
+        const AudioController = {
+            ctx: null, muted: false, bgmNode: null,
+            init: function() {
+                if (this.ctx) return;
+                const AC = window.AudioContext || window.webkitAudioContext;
+                if (AC) this.ctx = new AC();
+            },
+            startBGM: function() {
+                if (!this.ctx) return;
+                if (this.ctx.state === 'suspended') this.ctx.resume().catch(() => {});
+                if (this.bgmNode) return;
+                const mainGain = this.ctx.createGain();
+                mainGain.gain.value = this.muted ? 0 : 0.04;
+                const filter = this.ctx.createBiquadFilter();
+                filter.type = 'lowpass'; filter.frequency.value = 720;
+                filter.connect(mainGain); mainGain.connect(this.ctx.destination);
+                this.bgmNode = { mainGain, filter, interval: null };
+                const chords = [[55, 60, 64, 71], [52, 57, 64, 71], [53, 57, 60, 64], [50, 55, 59, 64]];
+                let ci = 0;
+                const playChord = () => {
+                    if (this.ctx.state !== 'running') return;
+                    const ch = chords[ci]; ci = (ci + 1) % chords.length;
+                    ch.forEach((midi, i) => {
+                        const osc = this.ctx.createOscillator(), g = this.ctx.createGain();
+                        osc.type = 'sine'; osc.frequency.value = 440 * Math.pow(2, (midi - 69) / 12);
+                        const now = this.ctx.currentTime, d = i * 0.2;
+                        g.gain.setValueAtTime(0, now + d);
+                        g.gain.linearRampToValueAtTime(0.13, now + d + 2);
+                        g.gain.exponentialRampToValueAtTime(0.001, now + d + 7.5);
+                        osc.connect(g); g.connect(filter);
+                        osc.start(now + d); osc.stop(now + d + 7.5);
+                    });
+                };
+                playChord();
+                this.bgmNode.interval = setInterval(playChord, 6000);
+            },
+            play: function(type) {
+                if (this.muted || !this.ctx) return;
+                if (this.ctx.state === 'suspended') this.ctx.resume();
+                const osc = this.ctx.createOscillator(), g = this.ctx.createGain();
+                osc.connect(g); g.connect(this.ctx.destination);
+                const now = this.ctx.currentTime;
+                if (type === 'pop') {
+                    osc.type = 'sine'; osc.frequency.setValueAtTime(520, now); osc.frequency.exponentialRampToValueAtTime(840, now + 0.1);
+                    g.gain.setValueAtTime(0.18, now); g.gain.exponentialRampToValueAtTime(0.01, now + 0.1);
+                    osc.start(now); osc.stop(now + 0.1);
+                } else if (type === 'pop-reverse') {
+                    osc.type = 'triangle'; osc.frequency.setValueAtTime(640, now); osc.frequency.exponentialRampToValueAtTime(280, now + 0.12);
+                    g.gain.setValueAtTime(0.15, now); g.gain.exponentialRampToValueAtTime(0.01, now + 0.12);
+                    osc.start(now); osc.stop(now + 0.12);
+                } else if (type === 'success') {
+                    osc.disconnect();
+                    [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+                        const o = this.ctx.createOscillator(), gn = this.ctx.createGain();
+                        o.type = 'triangle'; o.frequency.value = f; o.connect(gn); gn.connect(this.ctx.destination);
+                        const st = now + i * 0.07;
+                        gn.gain.setValueAtTime(0, st); gn.gain.linearRampToValueAtTime(0.16, st + 0.04); gn.gain.linearRampToValueAtTime(0, st + 0.35);
+                        o.start(st); o.stop(st + 0.35);
+                    });
+                } else if (type === 'swoosh') {
+                    osc.type = 'sine'; osc.frequency.setValueAtTime(280, now); osc.frequency.exponentialRampToValueAtTime(75, now + 0.18);
+                    g.gain.setValueAtTime(0.15, now); g.gain.linearRampToValueAtTime(0.01, now + 0.18);
+                    osc.start(now); osc.stop(now + 0.18);
+                }
+            },
+            toggleMute: function() {
+                this.muted = !this.muted;
+                if (this.bgmNode && this.ctx) this.bgmNode.mainGain.gain.setTargetAtTime(this.muted ? 0 : 0.04, this.ctx.currentTime, 0.1);
+                return this.muted;
+            }
+        };
+        const sfx = (t) => { AudioController.init(); AudioController.play(t); };
+
+        // =========================================================================
+        // 3. KATEX Y UTILIDADES
+        // =========================================================================
+        const KT_OPTS = { throwOnError: false, strict: false, trust: true };
+        const Tex = memo(({ tex, className = '', block = false, wrap = true }) => {
+            const ref = useRef(null);
+            useEffect(() => {
+                if (!ref.current || !window.katex) return;
+                try { window.katex.render((block ? '\\displaystyle ' : '') + tex, ref.current, { ...KT_OPTS, displayMode: false }); }
+                catch (e) { ref.current.textContent = tex; }
+            }, [tex, block]);
+            return <span ref={ref} className={`${block ? 'block' : 'inline'} ${wrap && block ? 'tex-wrap' : ''} ${className}`} />;
+        });
+        const Tx = ({ text, hl = 'text-[#ff2e93]', mathClass = 'm-inline' }) => (
+            <>{String(text).split('$').map((seg, i) => i % 2
+                ? <span key={i} className={mathClass}><Tex tex={seg} /></span>
+                : seg.split('**').map((p, j) => j % 2 ? <strong key={i + '-' + j} className={`font-black ${hl}`}>{p}</strong> : <span key={i + '-' + j}>{p}</span>))}</>
+        );
+        const fmtNum = (n, d = 1) => Number(n).toFixed(d).replace('.', ',');
+
+        // =========================================================================
+        // 4. ROBOT ASISTENTE ANIMADO
+        // =========================================================================
+        const RobotAssistant = ({ step, maxSteps, isHighlighting }) => {
+            const isFinalStep = step >= maxSteps;
+            const isThinking = step === maxSteps - 1 && maxSteps > 1;
+            const anim = isFinalStep ? 'animate-robotJump' : isThinking ? 'animate-robotThinkTilt' : 'animate-robotFloat';
+            const armL = isFinalStep ? 'rotate-[150deg] animate-pulse' : (step > 0 || isHighlighting) ? 'animate-robotTalkArmL' : 'rotate-45';
+            const armR = isFinalStep ? '-rotate-[150deg] animate-pulse' : (step > 0 || isHighlighting) ? 'animate-robotTalkArmR' : '-rotate-45';
+            return (
+                <div className={`relative flex flex-col items-center drop-shadow-xl select-none ${anim}`}>
+                    <div className="relative z-0 flex flex-col items-center translate-y-1">
+                        <div className={`w-2.5 h-2.5 rounded-full shadow-[0_0_10px_currentColor] z-10 ${isFinalStep ? 'text-emerald-400 bg-emerald-400' : 'text-yellow-400 bg-yellow-400 animate-pulse'}`}></div>
+                        <div className="w-1.5 h-3 bg-slate-300"></div>
+                    </div>
+                    <div className="relative z-10 w-12 h-12 sm:w-14 sm:h-14 bg-gradient-to-br from-white to-slate-200 rounded-xl border-[2.5px] border-indigo-400 shadow-xl flex flex-col items-center justify-center p-1">
+                        <div className="w-full h-full bg-slate-900 rounded-lg flex flex-col items-center justify-center p-1 shadow-inner border-[1.5px] border-indigo-500">
+                            {isFinalStep ? (
+                                <div className="w-full flex justify-between px-1"><div className="w-2.5 h-1.5 bg-emerald-400 rounded-t-full mt-0.5"></div><div className="w-2.5 h-1.5 bg-emerald-400 rounded-t-full mt-0.5"></div></div>
+                            ) : isHighlighting ? (
+                                <div className="w-full flex justify-between px-1"><div className="w-2.5 h-2.5 bg-yellow-300 rounded-full animate-ping"></div><div className="w-2.5 h-2.5 bg-yellow-300 rounded-full animate-ping"></div></div>
+                            ) : step === 0 ? (
+                                <div className="w-full flex justify-between px-1.5"><div className="w-2 h-2 bg-cyan-400 rounded-full animate-pulse"></div><div className="w-2 h-2 bg-cyan-400 rounded-full animate-pulse"></div></div>
+                            ) : (
+                                <div className="w-full flex justify-between px-1"><div className="w-2.5 h-2.5 bg-yellow-400 rounded-full animate-bounce"></div><div className="w-2.5 h-2.5 bg-yellow-400 rounded-full animate-bounce"></div></div>
+                            )}
+                            {isFinalStep ? <div className="w-4 h-2.5 bg-rose-400 rounded-b-full mt-1"></div>
+                                : (step === 0 && !isHighlighting) ? <div className="w-3 h-1 bg-cyan-300 rounded-full mt-1"></div>
+                                : <div className="w-2.5 h-2.5 bg-rose-400 rounded-full mt-1 animate-ping"></div>}
+                        </div>
+                    </div>
+                    <div className={`absolute top-1/2 -left-1.5 w-2 h-4 bg-slate-200 border-[2px] border-indigo-400 rounded-full z-0 origin-top ${armL}`}></div>
+                    <div className={`absolute top-1/2 -right-1.5 w-2 h-4 bg-slate-200 border-[2px] border-indigo-400 rounded-full z-0 origin-top ${armR}`}></div>
+                </div>
+            );
+        };
+        const RobotSays = ({ text, step = 0, maxSteps = 1, highlight = false, className = '' }) => (
+            <div className={`flex items-end gap-2.5 ${className}`}>
+                <div className="shrink-0 pt-1 pl-0.5"><RobotAssistant step={step} maxSteps={maxSteps} isHighlighting={highlight} /></div>
+                <div key={text} className="relative flex-1 min-w-0 animate-slideInRight bg-white text-slate-800 rounded-2xl rounded-bl-sm px-3 py-2 font-bold text-xs sm:text-sm leading-snug border-[3px] border-[#00f0ff] shadow-[0_0_18px_rgba(0,240,255,0.4)] m-dark"><Tx text={text} /></div>
+            </div>
+        );
+
+        // =========================================================================
+        // 5. PIZARRA DIGITAL (Lápiz + Shift, Resaltador + Shift + Fade 2s)
+        // =========================================================================
+        const PEN_COLORS = [
+            { name: 'Rojo', hex: '#ef4444' }, { name: 'Azul', hex: '#2563eb' }, { name: 'Verde', hex: '#16a34a' },
+            { name: 'Negro', hex: '#0f172a' }, { name: 'Magenta', hex: '#ff2e93' }, { name: 'Amarillo', hex: '#facc15' }
+        ];
+        const useWhiteboard = () => {
+            const canvasRef = useRef(null);
+            const highlightRef = useRef(null);
+            const highlightStrokes = useRef([]);
+            const highlightFrame = useRef(null);
+            const [tool, setTool] = useState('use');
+            const [color, setColor] = useState('#ef4444');
+            const [penWidth, setPenWidth] = useState(5);
+            const [highlightWidth, setHighlightWidth] = useState(26);
+            const pts = useRef([]); const snap = useRef(null); const pid = useRef(null); const hist = useRef([]);
+            const shiftLine = useRef(false);
+            const drawing = tool !== 'use';
+
+            useEffect(() => {
+                const cv = canvasRef.current; if (!cv) return;
+                let raf = null;
+                const fit = () => {
+                    if (raf) cancelAnimationFrame(raf);
+                    raf = requestAnimationFrame(() => {
+                        const w = Math.floor(cv.clientWidth), h = Math.floor(cv.clientHeight);
+                        if (w <= 0 || h <= 0 || (cv.width === w && cv.height === h)) return;
+                        let copy = null;
+                        if (cv.width > 0 && cv.height > 0) { copy = document.createElement('canvas'); copy.width = cv.width; copy.height = cv.height; copy.getContext('2d').drawImage(cv, 0, 0); }
+                        cv.width = w; cv.height = h;
+                        const hl = highlightRef.current;
+                        if (hl) { hl.width = w; hl.height = h; highlightStrokes.current = []; }
+                        if (copy) cv.getContext('2d').drawImage(copy, 0, 0, copy.width, copy.height, 0, 0, w, h);
+                        hist.current = [];
+                    });
+                };
+                const ro = new ResizeObserver(fit); ro.observe(cv); fit();
+                return () => { if (raf) cancelAnimationFrame(raf); ro.disconnect(); };
+            }, []);
+
+            // Shift: ajusta a líneas rectas horizontales, verticales o diagonales de 45°
+            const straightPoints = (raw) => {
+                if (raw.length < 2) return raw;
+                const a = raw[0], b = raw[raw.length - 1];
+                const dx = b.x - a.x, dy = b.y - a.y;
+                const distance = Math.hypot(dx, dy);
+                const angle = Math.round(Math.atan2(dy, dx) / (Math.PI / 4)) * (Math.PI / 4);
+                return [a, { x: a.x + distance * Math.cos(angle), y: a.y + distance * Math.sin(angle) }];
+            };
+
+            // Resaltador: desvanecimiento automático exactamente a los 2000 ms (fade en los últimos 400 ms)
+            const drawHighlights = () => {
+                const cv = highlightRef.current; if (!cv) return;
+                const ctx = cv.getContext('2d');
+                const now = performance.now();
+                ctx.clearRect(0, 0, cv.width, cv.height);
+                highlightStrokes.current = highlightStrokes.current.filter(s => s.endedAt === null || now - s.endedAt < 2000);
+                highlightStrokes.current.forEach(s => {
+                    const elapsed = s.endedAt === null ? 0 : now - s.endedAt;
+                    const fade = s.endedAt === null ? 1 : Math.min(1, Math.max(0, (2000 - elapsed) / 400));
+                    const p = s.endedAt === null && s.straight ? straightPoints(s.points) : s.points;
+                    if (!p.length) return;
+                    ctx.save();
+                    ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+                    ctx.globalAlpha = 0.48 * fade;
+                    ctx.strokeStyle = s.color; ctx.fillStyle = s.color; ctx.lineWidth = s.width;
+                    ctx.beginPath();
+                    if (p.length === 1) { ctx.arc(p[0].x, p[0].y, s.width / 2, 0, Math.PI * 2); ctx.fill(); }
+                    else {
+                        ctx.moveTo(p[0].x, p[0].y);
+                        for (let i = 1; i < p.length - 1; i++) ctx.quadraticCurveTo(p[i].x, p[i].y, (p[i].x + p[i + 1].x) / 2, (p[i].y + p[i + 1].y) / 2);
+                        ctx.lineTo(p[p.length - 1].x, p[p.length - 1].y); ctx.stroke();
+                    }
+                    ctx.restore();
+                });
+                highlightFrame.current = highlightStrokes.current.length ? requestAnimationFrame(drawHighlights) : null;
+            };
+            const startHighlightAnimation = () => {
+                if (highlightFrame.current === null) highlightFrame.current = requestAnimationFrame(drawHighlights);
+            };
+            useEffect(() => () => { if (highlightFrame.current !== null) cancelAnimationFrame(highlightFrame.current); }, []);
+
+            const render = () => {
+                if (tool === 'hl') { startHighlightAnimation(); return; }
+                const cv = canvasRef.current, ctx = cv.getContext('2d');
+                const p = shiftLine.current ? straightPoints(pts.current) : pts.current;
+                ctx.putImageData(snap.current, 0, 0);
+                ctx.save();
+                ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+                if (tool === 'eraser') { ctx.globalCompositeOperation = 'destination-out'; ctx.strokeStyle = 'rgba(0,0,0,1)'; ctx.fillStyle = 'rgba(0,0,0,1)'; ctx.lineWidth = 34; }
+                else { ctx.globalCompositeOperation = 'source-over'; ctx.strokeStyle = color; ctx.fillStyle = color; ctx.lineWidth = penWidth; }
+                ctx.beginPath();
+                if (p.length === 1) { ctx.arc(p[0].x, p[0].y, ctx.lineWidth / 2, 0, Math.PI * 2); ctx.fill(); }
+                else {
+                    ctx.moveTo(p[0].x, p[0].y);
+                    for (let i = 1; i < p.length - 1; i++) ctx.quadraticCurveTo(p[i].x, p[i].y, (p[i].x + p[i + 1].x) / 2, (p[i].y + p[i + 1].y) / 2);
+                    ctx.lineTo(p[p.length - 1].x, p[p.length - 1].y); ctx.stroke();
+                }
+                ctx.restore();
+            };
+            const pos = (e) => { const r = canvasRef.current.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
+            const down = (e) => {
+                if (!drawing || pid.current !== null || (e.pointerType === 'mouse' && e.button !== 0)) return;
+                const cv = canvasRef.current, ctx = cv.getContext('2d');
+                const img = tool === 'hl' ? null : ctx.getImageData(0, 0, cv.width, cv.height);
+                if (img) { hist.current.push(img); if (hist.current.length > 25) hist.current.shift(); }
+                snap.current = img; pts.current = [pos(e)]; pid.current = e.pointerId;
+                shiftLine.current = (tool === 'pen' || tool === 'hl') && e.shiftKey;
+                if (tool === 'hl') highlightStrokes.current.push({ points: pts.current, color: color === '#0f172a' ? '#facc15' : color, width: highlightWidth, straight: shiftLine.current, endedAt: null });
+                cv.setPointerCapture(e.pointerId); render();
+            };
+            const move = (e) => {
+                if (pid.current !== e.pointerId) return;
+                const evs = e.nativeEvent?.getCoalescedEvents?.() || [];
+                (evs.length ? evs : [e]).forEach(s => pts.current.push(pos(s)));
+                shiftLine.current = (tool === 'pen' || tool === 'hl') && e.shiftKey;
+                if (tool === 'hl') {
+                    const active = highlightStrokes.current[highlightStrokes.current.length - 1];
+                    if (active && active.endedAt === null) active.straight = shiftLine.current;
+                }
+                render();
+            };
+            const up = (e) => {
+                if (pid.current === null) return;
+                const cv = canvasRef.current; if (cv && cv.hasPointerCapture(pid.current)) cv.releasePointerCapture(pid.current);
+                if (tool === 'pen') { shiftLine.current = e.shiftKey; render(); }
+                if (tool === 'hl') {
+                    const current = highlightStrokes.current[highlightStrokes.current.length - 1];
+                    if (current && current.endedAt === null) {
+                        current.straight = (e.type === 'pointercancel' || e.type === 'lostpointercapture') ? shiftLine.current : e.shiftKey;
+                        if (current.straight) current.points = straightPoints(current.points);
+                        current.straight = false;
+                        current.endedAt = performance.now();
+                    }
+                    startHighlightAnimation();
+                }
+                pid.current = null; shiftLine.current = false;
+            };
+            useEffect(() => {
+                if (tool !== 'pen' && tool !== 'hl') return;
+                const onShift = (e) => {
+                    if (e.key !== 'Shift' || pid.current === null) return;
+                    shiftLine.current = e.type === 'keydown';
+                    if (tool === 'hl') {
+                        const active = highlightStrokes.current[highlightStrokes.current.length - 1];
+                        if (active && active.endedAt === null) active.straight = shiftLine.current;
+                    }
+                    render();
+                };
+                window.addEventListener('keydown', onShift);
+                window.addEventListener('keyup', onShift);
+                return () => { window.removeEventListener('keydown', onShift); window.removeEventListener('keyup', onShift); };
+            }, [tool, color, penWidth, highlightWidth]);
+
+            const clear = () => {
+                sfx('swoosh');
+                const cv = canvasRef.current, ctx = cv.getContext('2d');
+                hist.current.push(ctx.getImageData(0, 0, cv.width, cv.height));
+                ctx.clearRect(0, 0, cv.width, cv.height);
+                highlightStrokes.current = [];
+                if (highlightRef.current) highlightRef.current.getContext('2d').clearRect(0, 0, highlightRef.current.width, highlightRef.current.height);
+            };
+            const undo = () => {
+                const cv = canvasRef.current; if (!hist.current.length) return;
+                sfx('pop-reverse'); cv.getContext('2d').putImageData(hist.current.pop(), 0, 0);
+            };
+            useEffect(() => {
+                const k = (e) => { if (e.key === 'Escape') setTool('use'); if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') undo(); };
+                window.addEventListener('keydown', k); return () => window.removeEventListener('keydown', k);
+            }, []);
+            const pick = (t) => { sfx('pop'); setTool(cur => (cur === t && t !== 'use') ? 'use' : t); };
+
+            const tb = (on, extra = '') => `min-h-[44px] px-2 sm:px-2.5 rounded-xl font-black text-xs border-2 border-b-4 active:border-b-2 transition-all flex items-center gap-1 ${on ? extra : 'bg-white text-slate-700 border-slate-300'}`;
+            const toolbar = (
+                <div className="flex flex-wrap items-center gap-1 bg-white/95 p-1 rounded-2xl shadow-md border border-white" role="toolbar" aria-label="Pizarra digital">
+                    <button onClick={() => pick('use')} aria-pressed={tool === 'use'} title="Usar simulación (Esc)" className={tb(tool === 'use', 'bg-cyan-500 text-white border-cyan-700')}>👆 <span>Usar</span></button>
+                    <button onClick={() => pick('pen')} aria-pressed={tool === 'pen'} title="Lápiz (Shift: línea recta)" className={tb(tool === 'pen', 'bg-indigo-500 text-white border-indigo-700')}>✏️ <span className="hidden sm:inline">Lápiz</span></button>
+                    <button onClick={() => pick('hl')} aria-pressed={tool === 'hl'} title="Resaltador (Shift: recta · se desvanece en 2 s)" className={tb(tool === 'hl', 'bg-yellow-300 text-slate-900 border-yellow-500')}>🖍️ <span className="hidden sm:inline">Resaltador</span></button>
+                    <button onClick={() => pick('eraser')} aria-pressed={tool === 'eraser'} title="Borrador" className={tb(tool === 'eraser', 'bg-pink-400 text-white border-pink-600')}>🧽 <span className="hidden sm:inline">Borrador</span></button>
+                    <button onClick={undo} title="Deshacer (Ctrl+Z)" aria-label="Deshacer" className={tb(false)}>↩️</button>
+                    <button onClick={clear} title="Limpiar pizarra" className={tb(false) + ' !text-rose-600 !border-rose-300'}>🗑️</button>
+                    {(tool === 'pen' || tool === 'hl') && (
+                        <div className="flex items-center gap-1.5 px-2 py-1 bg-slate-100 rounded-xl border border-slate-300 text-slate-800">
+                            <span className="text-[11px] font-black whitespace-nowrap">{tool === 'pen' ? 'Grosor' : '2s · Shift'}</span>
+                            <input type="range" min={tool === 'pen' ? 2 : 10} max={tool === 'pen' ? 24 : 60} step="1"
+                                value={tool === 'pen' ? penWidth : highlightWidth}
+                                onChange={e => tool === 'pen' ? setPenWidth(Number(e.target.value)) : setHighlightWidth(Number(e.target.value))}
+                                className="w-16 sm:w-20 accent-indigo-600" />
+                            <span className="text-[11px] font-black tabular-nums">{tool === 'pen' ? penWidth : highlightWidth}px</span>
+                        </div>
+                    )}
+                    {(tool === 'pen' || tool === 'hl') && (
+                        <div className="flex items-center gap-1 pl-0.5">
+                            {PEN_COLORS.map(c => (
+                                <button key={c.hex} onClick={() => { sfx('pop'); setColor(c.hex); }} title={c.name} aria-label={'Color ' + c.name}
+                                    className={`!min-w-[34px] !min-h-[34px] w-8 h-8 rounded-full border-[3px] transition-transform ${color === c.hex ? 'border-white outline outline-[2.5px] outline-slate-800 scale-105' : 'border-black/15'}`} style={{ background: c.hex }} />
+                            ))}
+                        </div>
+                    )}
+                </div>
+            );
+            const canvas = (
+                <>
+                    <canvas ref={highlightRef} aria-hidden="true" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', zIndex: 59, pointerEvents: 'none' }} />
+                    <canvas ref={canvasRef} aria-hidden="true"
+                        style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', zIndex: 60, pointerEvents: drawing ? 'auto' : 'none', touchAction: drawing ? 'none' : 'auto', cursor: drawing ? (tool === 'eraser' ? 'cell' : 'crosshair') : 'default' }}
+                        onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} onLostPointerCapture={up} />
+                </>
+            );
+            return { toolbar, canvas, tool, drawing };
+        };
+
+        // =========================================================================
+        // 6. COMPONENTES UI COMUNES
+        // =========================================================================
+        const FloatingBackground = memo(() => {
+            const symbols = ['y=(x-h)^2+k', '\\sqrt[2n]{P(x)}', 'y^2=4px', 'x^2=4py', 'LR=|4p|', '\\operatorname{sen} A+\\operatorname{sen} B', '\\cos A+\\cos B', 'V(h;k)', 'P(x)\\ge 0', 'F(p;0)', '\\text{Ran}(f)', '\\text{Dom}(f)'];
+            const colors = ['#00f0ff', '#ff3df2', '#c6ff00', '#ffe600', '#ff8a00', '#b14bff'];
+            const els = Array.from({ length: 20 }).map((_, i) => ({
+                id: i, symbol: symbols[i % symbols.length], color: colors[i % colors.length],
+                left: `${(i * 4.8 + 2) % 96}%`, dur: `${15 + (i % 7) * 2.2}s`, delay: `-${(i * 1.9) % 22}s`,
+                size: `${1.0 + (i % 4) * 0.35}rem`, op: 0.14 + (i % 3) * 0.04
+            }));
+            return (
+                <div className="fixed inset-0 overflow-hidden pointer-events-none z-0" aria-hidden="true">
+                    <div className="blob" style={{ background: '#ff00aa', top: '-10%', left: '-8%' }} />
+                    <div className="blob" style={{ background: '#00e5ff', top: '30%', right: '-12%', animationDelay: '-6s' }} />
+                    <div className="blob" style={{ background: '#7c3aed', bottom: '-15%', left: '25%', animationDelay: '-12s' }} />
+                    {els.map(el => (
+                        <div key={el.id} className="absolute font-black animate-floatUp m-white" style={{ left: el.left, bottom: '-15%', fontSize: el.size, opacity: el.op, color: el.color, textShadow: `0 0 12px ${el.color}`, animationDuration: el.dur, animationDelay: el.delay }}>
+                            <Tex tex={`\\color{${el.color}}{${el.symbol}}`} />
+                        </div>
+                    ))}
+                </div>
+            );
+        });
+
+        const Confetti = memo(() => {
+            const colors = ['#ffe600', '#00f0ff', '#ff3df2', '#c6ff00', '#b14bff', '#ff8a00'];
+            const pieces = Array.from({ length: 90 }).map((_, i) => ({
+                id: i, color: colors[i % colors.length], left: `${50 + (Math.random() * 20 - 10)}%`,
+                tx: `${(Math.random() - 0.5) * 1000}px`, ty: `${(Math.random() - 1) * 800}px`, rot: `${Math.random() * 720}deg`, delay: `${Math.random() * 0.2}s`
+            }));
+            return (
+                <div className="fixed inset-0 pointer-events-none z-[200] overflow-hidden" aria-hidden="true">
+                    {pieces.map(p => (
+                        <div key={p.id} className={`absolute w-3.5 h-3.5 animate-confettiExplosion ${p.id % 2 ? 'rounded-full' : 'rounded-sm'}`} style={{ backgroundColor: p.color, boxShadow: `0 0 8px ${p.color}`, '--tx': p.tx, '--ty': p.ty, '--rot': p.rot, animationDelay: p.delay, left: p.left, top: '55%' }} />
+                    ))}
+                </div>
+            );
+        });
+        const useConfetti = () => {
+            const [n, setN] = useState(0);
+            const fire = useCallback(() => setN(x => x + 1), []);
+            useEffect(() => { if (!n) return; const t = setTimeout(() => setN(0), 2100); return () => clearTimeout(t); }, [n]);
+            return [n ? <Confetti key={n} /> : null, fire];
+        };
+
+        const BigBtn = ({ onClick, children, kind = 'hot', className = '', disabled = false, title, small = false }) => {
+            const k = {
+                hot: 'bg-gradient-to-r from-[#ff2e93] to-[#ff9a00] border-[#b4235f] text-white',
+                cool: 'bg-gradient-to-r from-[#00c2ff] to-[#7c3aed] border-[#4c1d95] text-white',
+                lime: 'bg-[#c6ff00] border-[#7a9c00] text-[#0a0322]',
+                ok: 'bg-gradient-to-r from-[#10b981] to-[#047857] border-[#065f46] text-white',
+                violet: 'bg-[#c4b5fd] border-[#7c3aed] text-[#2e1065]',
+                light: 'bg-white border-slate-300 text-slate-800'
+            }[kind];
+            return <button onClick={onClick} disabled={disabled} title={title} className={`min-h-[44px] ${small ? 'px-3 text-xs sm:text-sm' : 'px-4 text-sm sm:text-base'} py-1.5 rounded-2xl font-black border-2 border-b-4 active:border-b-2 active:translate-y-0.5 transition-all disabled:opacity-40 disabled:pointer-events-none flex items-center justify-center gap-1.5 ${k} ${className}`}>{children}</button>;
+        };
+
+        const Stat = ({ label, value, color = '#7c3aed', on = true }) => (
+            <div className={`rounded-xl px-2.5 py-1 bg-white border-2 text-center leading-tight ${on ? 'animate-popIn' : 'opacity-65'}`} style={{ borderColor: color }}>
+                <div className="text-[10px] font-black uppercase tracking-wider" style={{ color }}>{label}</div>
+                <div className="text-xs sm:text-sm font-black text-slate-900 m-dark">{on ? <Tex tex={value} /> : '?'}</div>
+            </div>
+        );
+
+        // =========================================================================
+        // 7. MODAL DE MARCO TEÓRICO (FÓRMULAS)
+        // =========================================================================
+        const FormulasModal = ({ open, onClose }) => {
+            if (!open) return null;
+            return (
+                <div className="fixed inset-0 z-[150] bg-black/70 backdrop-blur-sm flex items-center justify-center p-3" onClick={onClose}>
+                    <div className="bg-white text-slate-900 rounded-3xl border-4 border-[#ff2e93] shadow-[0_0_40px_rgba(255,46,147,0.5)] max-w-4xl w-full max-h-[88vh] overflow-y-auto thin-scroll p-4 sm:p-5 m-dark" onClick={e => e.stopPropagation()}>
+                        <div className="flex items-center justify-between gap-2 pb-3 border-b-2 border-slate-200">
+                            <h2 className="text-lg sm:text-xl font-black text-[#7c3aed]">📘 Marco Teórico · Refuerzo Final Parte 2</h2>
+                            <BigBtn kind="hot" small onClick={onClose}>✕ Cerrar</BigBtn>
+                        </div>
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-3 mt-3">
+                            <div className="rounded-2xl bg-indigo-50 border-2 border-indigo-300 p-3">
+                                <div className="font-black text-indigo-700 text-xs uppercase mb-1">1. Dominio con Raíz de Índice Par</div>
+                                <div className="text-sm font-bold space-y-1">
+                                    <div>Si <Tex tex={R`f(x)=\sqrt[2n]{P(x)}`} /> se exige: <Tex tex={R`P(x)\ge 0`} /></div>
+                                    <div>• <strong>Lineal:</strong> despeja cuidando el signo al multiplicar/dividir por negativo.</div>
+                                    <div>• <strong>Cuadrático:</strong> factoriza, ubica puntos críticos en la recta y toma las zonas <Tex tex="(+)" />.</div>
+                                </div>
+                            </div>
+                            <div className="rounded-2xl bg-fuchsia-50 border-2 border-fuchsia-300 p-3">
+                                <div className="font-black text-fuchsia-700 text-xs uppercase mb-1">2. Función Cuadrática y Rango</div>
+                                <div className="text-sm font-bold space-y-1">
+                                    <div>Canónica: <Tex tex={R`y=a(x-h)^2+k`} />, Vértice <Tex tex={R`V(h; k)`} /> con <Tex tex={R`h=-\frac{b}{2a}`} />.</div>
+                                    <div>Si <Tex tex="a>0" />: <Tex tex={R`\text{Ran}(f)=[k; +\infty\rangle`} />. Si <Tex tex="a<0" />: <Tex tex={R`\text{Ran}(f)=\langle-\infty; k]`} />.</div>
+                                    <div>En intervalo: si <Tex tex={R`m < u < n \ (m<0<n)`} />, entonces <Tex tex={R`0 \le u^2 < \max(m^2; n^2)`} />.</div>
+                                </div>
+                            </div>
+                            <div className="rounded-2xl bg-amber-50 border-2 border-amber-300 p-3">
+                                <div className="font-black text-amber-700 text-xs uppercase mb-1">3. Transformaciones Trigonométricas</div>
+                                <div className="text-sm font-bold space-y-1.5">
+                                    <div><Tex tex={R`\operatorname{sen} A + \operatorname{sen} B = 2\operatorname{sen}\!\left(\tfrac{A+B}{2}\right)\cos\!\left(\tfrac{A-B}{2}\right)`} /></div>
+                                    <div><Tex tex={R`\cos A + \cos B = 2\cos\!\left(\tfrac{A+B}{2}\right)\cos\!\left(\tfrac{A-B}{2}\right)`} /></div>
+                                    <div>Complementarios (<Tex tex={R`\alpha+\beta=90^\circ`} />): <Tex tex={R`\operatorname{sen}\alpha = \cos\beta`} />.</div>
+                                    <div>Notables: <Tex tex={R`\operatorname{sen} 30^\circ=\cos 60^\circ=\tfrac{1}{2},\ \operatorname{sen} 60^\circ=\tfrac{\sqrt{3}}{2}`} />.</div>
+                                </div>
+                            </div>
+                            <div className="rounded-2xl bg-emerald-50 border-2 border-emerald-300 p-3">
+                                <div className="font-black text-emerald-700 text-xs uppercase mb-1">4. Ecuación Canónica de la Parábola · V(0; 0)</div>
+                                <div className="text-sm font-bold space-y-1">
+                                    <div>• <strong>Eje horizontal:</strong> <Tex tex={R`y^2=4px`} />, Foco <Tex tex={R`F(p; 0)`} />, Directriz <Tex tex={R`x=-p`} />.</div>
+                                    <div>• <strong>Eje vertical:</strong> <Tex tex={R`x^2=4py`} />, Foco <Tex tex={R`F(0; p)`} />, Directriz <Tex tex={R`y=-p`} />.</div>
+                                    <div>• <strong>Lado Recto:</strong> <Tex tex={R`LR = |4p|`} /> (pasa por <Tex tex="F" /> y es perpendicular al eje focal).</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            );
+        };
+
+        // =========================================================================
+        // 8. DATOS DE LOS 30 EJERCICIOS EXACTOS
+        // =========================================================================
+        const BLOCKS = [
+            { id: 'all', name: 'Todos (30)', color: '#ff3df2' },
+            { id: 'range', name: 'Rango en intervalos (1–5)', color: '#00c8ff' },
+            { id: 'radq', name: 'Dominio radicales (6–10)', color: '#c6ff00' },
+            { id: 'rade', name: 'Dominio índice par (11–15)', color: '#ffb800' },
+            { id: 'quad', name: 'Función cuadrática (16–20)', color: '#a855f7' },
+            { id: 'trig', name: 'Trigonometría (21–25)', color: '#ff6b4a' },
+            { id: 'para', name: 'Parábola y LR (26–30)', color: '#22e07a' }
+        ];
+
+        const EXERCISES = [
+            // --- BLOQUE 1: RANGO EN INTERVALOS (1-5) ---
+            {
+                id: 1, block: 'range', emoji: '📈', color: '#00c8ff', tag: 'Rango de Función · Nivel 1', short: 'y = (x-2)² + 1',
+                stmt: R`Determine el rango de la función $y = (x - 2)^2 + 1$, si $x \in \langle 0; 3 \rangle$.`,
+                preview: R`y=(x-2)^2+1,\ x\in\langle 0; 3\rangle`,
+                p: { a: 1, h: 2, k: 1, x1: 0, x2: 3, inc1: false, inc2: false, yMin: 1, yMax: 5, yMinInc: true, yMaxInc: false },
+                steps: [
+                    { t: 'Partimos del dominio de x', tex: [R`x \in \langle 0; 3 \rangle \iff 0 < x < 3`], say: R`Empezamos ubicando el intervalo del dominio $\langle 0; 3 \rangle$ sobre el eje $X$. Ambos extremos son **abiertos** (huecos).` },
+                    { t: 'Restamos 2 para formar (x − 2)', tex: [R`0 - 2 < x - 2 < 3 - 2`, R`-2 < x - 2 < 1`], say: R`Restamos $2$ a toda la desigualdad. Como el intervalo va de $-2$ a $1$, **incluye al cero** (el vértice $x=2$ está dentro).` },
+                    { t: 'Elevamos al cuadrado', tex: [R`0 \le (x - 2)^2 < \max((-2)^2; 1^2)`, R`0 \le (x - 2)^2 < 4`], say: R`Al elevar al cuadrado un intervalo que contiene al $0$, el mínimo siempre es **$0$ cerrado** y el máximo es $(-2)^2 = 4$ abierto.` },
+                    { t: 'Sumamos 1 y hallamos el rango', final: true, tex: [R`0 + 1 \le (x - 2)^2 + 1 < 4 + 1`, R`1 \le y < 5 \implies \text{Ran}(f) = [1; 5\rangle`], say: R`¡Excelente! Proyectando el arco sobre el eje $Y$ obtenemos $\text{Ran}(f) = [1; 5\rangle$. 🎉` }
+                ]
+            },
+            {
+                id: 2, block: 'range', emoji: '📈', color: '#00c8ff', tag: 'Rango de Función · Nivel 2', short: 'y = (x+1)² - 3',
+                stmt: R`Determine el rango de la función $y = (x + 1)^2 - 3$, si $x \in [-2; 2\rangle$.`,
+                preview: R`y=(x+1)^2-3,\ x\in[-2; 2\rangle`,
+                p: { a: 1, h: -1, k: -3, x1: -2, x2: 2, inc1: true, inc2: false, yMin: -3, yMax: 6, yMinInc: true, yMaxInc: false },
+                steps: [
+                    { t: 'Partimos del dominio de x', tex: [R`x \in [-2; 2\rangle \iff -2 \le x < 2`], say: R`Ubicamos $[-2; 2\rangle$ en el eje $X$: cerrado en $-2$ y abierto en $2$.` },
+                    { t: 'Sumamos 1 para formar (x + 1)', tex: [R`-2 + 1 \le x + 1 < 2 + 1`, R`-1 \le x + 1 < 3`], say: R`Sumamos $1$: el intervalo va de $-1$ a $3$, por lo que pasa por el cero (el vértice $x=-1$ está incluido).` },
+                    { t: 'Elevamos al cuadrado', tex: [R`0 \le (x + 1)^2 < \max((-1)^2; 3^2)`, R`0 \le (x + 1)^2 < 9`], say: R`El mínimo es $0$ cerrado y el mayor cuadrado es $3^2 = 9$ (abierto porque $2$ era abierto).` },
+                    { t: 'Restamos 3 y hallamos el rango', final: true, tex: [R`0 - 3 \le (x + 1)^2 - 3 < 9 - 3`, R`-3 \le y < 6 \implies \text{Ran}(f) = [-3; 6\rangle`], say: R`¡Genial! La sombra sobre el eje $Y$ es $\text{Ran}(f) = [-3; 6\rangle$. 🎉` }
+                ]
+            },
+            {
+                id: 3, block: 'range', emoji: '📈', color: '#00c8ff', tag: 'Rango de Función · Nivel 3', short: 'y = (x-3)² + 2',
+                stmt: R`Determine el rango de la función $y = (x - 3)^2 + 2$, si $x \in [-1; 5\rangle$.`,
+                preview: R`y=(x-3)^2+2,\ x\in[-1; 5\rangle`,
+                p: { a: 1, h: 3, k: 2, x1: -1, x2: 5, inc1: true, inc2: false, yMin: 2, yMax: 18, yMinInc: true, yMaxInc: true },
+                steps: [
+                    { t: 'Partimos del dominio de x', tex: [R`x \in [-1; 5\rangle \iff -1 \le x < 5`], say: R`Marcamos $[-1; 5\rangle$ sobre el eje $X$. Fíjate que $-1$ es cerrado.` },
+                    { t: 'Restamos 3 para formar (x − 3)', tex: [R`-1 - 3 \le x - 3 < 5 - 3`, R`-4 \le x - 3 < 2`], say: R`El vértice $x=3$ está dentro del dominio. Además, $-4$ está más lejos del $0$ que $2$.` },
+                    { t: 'Elevamos al cuadrado', tex: [R`0 \le (x - 3)^2 \le (-4)^2`, R`0 \le (x - 3)^2 \le 16`], say: R`Como el mayor cuadrado viene de $-4$ (que es **cerrado**), el extremo superior $16$ también es **cerrado** ($\le$).` },
+                    { t: 'Sumamos 2 y hallamos el rango', final: true, tex: [R`0 + 2 \le (x - 3)^2 + 2 \le 16 + 2`, R`2 \le y \le 18 \implies \text{Ran}(f) = [2; 18]`], say: R`¡Muy bien! Ambos extremos resultan cerrados: $\text{Ran}(f) = [2; 18]$. 🎉` }
+                ]
+            },
+            {
+                id: 4, block: 'range', emoji: '📈', color: '#00c8ff', tag: 'Rango de Función · Nivel 4', short: 'y = (x-4)² - 5',
+                stmt: R`Determine el rango de la función $y = (x - 4)^2 - 5$, si $x \in \langle 1; 6]$.`,
+                preview: R`y=(x-4)^2-5,\ x\in\langle 1; 6]`,
+                p: { a: 1, h: 4, k: -5, x1: 1, x2: 6, inc1: false, inc2: true, yMin: -5, yMax: 4, yMinInc: true, yMaxInc: false },
+                steps: [
+                    { t: 'Partimos del dominio de x', tex: [R`x \in \langle 1; 6] \iff 1 < x \le 6`], say: R`El dominio es abierto en $1$ y cerrado en $6$.` },
+                    { t: 'Restamos 4 para formar (x − 4)', tex: [R`1 - 4 < x - 4 \le 6 - 4`, R`-3 < x - 4 \le 2`], say: R`El vértice $x=4$ está dentro. El extremo más alejado del $0$ es $-3$ (abierto).` },
+                    { t: 'Elevamos al cuadrado', tex: [R`0 \le (x - 4)^2 < (-3)^2`, R`0 \le (x - 4)^2 < 9`], say: R`Como $(-3)^2 = 9$ supera a $2^2 = 4$, el tope es $9$ abierto.` },
+                    { t: 'Restamos 5 y hallamos el rango', final: true, tex: [R`0 - 5 \le (x - 4)^2 - 5 < 9 - 5`, R`-5 \le y < 4 \implies \text{Ran}(f) = [-5; 4\rangle`], say: R`¡Perfecto! El rango es $\text{Ran}(f) = [-5; 4\rangle$. 🎉` }
+                ]
+            },
+            {
+                id: 5, block: 'range', emoji: '🔥', color: '#00c8ff', tag: 'Rango de Función · Reto', short: 'y = 2(x+2)² - 7',
+                stmt: R`Determine el rango de la función $y = 2(x + 2)^2 - 7$, si $x \in \langle -5; 0]$.`,
+                preview: R`y=2(x+2)^2-7,\ x\in\langle -5; 0]`,
+                p: { a: 2, h: -2, k: -7, x1: -5, x2: 0, inc1: false, inc2: true, yMin: -7, yMax: 11, yMinInc: true, yMaxInc: false },
+                steps: [
+                    { t: 'Partimos del dominio de x', tex: [R`x \in \langle -5; 0] \iff -5 < x \le 0`], say: R`Reto con coeficiente $a = 2$. Ubicamos $\langle -5; 0]$ en el eje $X$.` },
+                    { t: 'Sumamos 2 para formar (x + 2)', tex: [R`-5 + 2 < x + 2 \le 0 + 2`, R`-3 < x + 2 \le 2`], say: R`El vértice $x=-2$ está dentro del dominio.` },
+                    { t: 'Elevamos al cuadrado y multiplicamos por 2', tex: [R`0 \le (x + 2)^2 < (-3)^2 = 9`, R`0 \le 2(x + 2)^2 < 18`], say: R`Primero elevamos al cuadrado ($<9$) y luego multiplicamos por $2$ ($<18$).` },
+                    { t: 'Restamos 7 y hallamos el rango', final: true, tex: [R`0 - 7 \le 2(x + 2)^2 - 7 < 18 - 7`, R`-7 \le y < 11 \implies \text{Ran}(f) = [-7; 11\rangle`], say: R`¡Reto superado! El rango es $\text{Ran}(f) = [-7; 11\rangle$. 🎉` }
+                ]
+            },
+
+            // --- BLOQUE 2: DOMINIO RADICALES CUADRÁTICOS (6-10) ---
+            {
+                id: 6, block: 'radq', emoji: '√', color: '#c6ff00', tag: 'Dominio Radical · Nivel 1', short: '√(x² - 5x + 6)',
+                stmt: R`Determina el dominio de la función: $f(x) = \sqrt{x^2 - 5x + 6}$.`,
+                preview: R`f(x)=\sqrt{x^2-5x+6}`,
+                p: { a: 1, b: -5, c: 6, r1: 2, r2: 3, inside: false, expr: 'x^2 - 5x + 6' },
+                steps: [
+                    { t: 'Condición de existencia (índice par)', tex: [R`x^2 - 5x + 6 \ge 0`], say: R`Para que la raíz cuadrada exista en $\mathbb{R}$, el radicando debe ser **mayor o igual a cero**.` },
+                    { t: 'Factorizamos y hallamos puntos críticos', tex: [R`(x - 2)(x - 3) \ge 0`, R`\text{Puntos críticos: } x_1 = 2,\quad x_2 = 3`], say: R`Factorizamos por aspa simple y ubicamos $2$ y $3$ con puntos cerrados $\bullet$ en la recta.` },
+                    { t: 'Regla de signos en la recta real', tex: [R`\text{Zonas: } (+) \text{ en } \langle-\infty; 2],\quad (-) \text{ en } \langle 2; 3\rangle,\quad (+) \text{ en } [3; +\infty\rangle`], say: R`Como el coeficiente principal es positivo, alternamos $+,\ -,\ +$ de derecha a izquierda.` },
+                    { t: 'Tomamos las zonas positivas (+)', final: true, tex: [R`\text{Dom}(f) = \langle-\infty; 2] \cup [3; +\infty\rangle`], say: R`¡Listo! Usa el deslizador de prueba para verificar cualquier $x$. 🎉` }
+                ]
+            },
+            {
+                id: 7, block: 'radq', emoji: '√', color: '#c6ff00', tag: 'Dominio Radical · Nivel 2', short: '√(x² + 2x - 8)',
+                stmt: R`Determina el dominio de la función: $f(x) = \sqrt{x^2 + 2x - 8}$.`,
+                preview: R`f(x)=\sqrt{x^2+2x-8}`,
+                p: { a: 1, b: 2, c: -8, r1: -4, r2: 2, inside: false, expr: 'x^2 + 2x - 8' },
+                steps: [
+                    { t: 'Condición de existencia', tex: [R`x^2 + 2x - 8 \ge 0`], say: R`Exigimos que el polinomio dentro de la raíz sea $\ge 0$.` },
+                    { t: 'Factorizamos y hallamos puntos críticos', tex: [R`(x + 4)(x - 2) \ge 0`, R`\text{Puntos críticos: } x_1 = -4,\quad x_2 = 2`], say: R`Buscamos dos números que multipliquen $-8$ y sumen $+2$: son $+4$ y $-2$.` },
+                    { t: 'Regla de signos en la recta real', tex: [R`\text{Zonas: } (+) \text{ en } \langle-\infty; -4],\quad (-) \text{ en } \langle -4; 2\rangle,\quad (+) \text{ en } [2; +\infty\rangle`], say: R`La parábola $P(x)$ está por encima del eje $X$ en los extremos.` },
+                    { t: 'Dominio final', final: true, tex: [R`\text{Dom}(f) = \langle-\infty; -4] \cup [2; +\infty\rangle`], say: R`¡Correcto! El dominio es $\langle-\infty; -4] \cup [2; +\infty\rangle$. 🎉` }
+                ]
+            },
+            {
+                id: 8, block: 'radq', emoji: '√', color: '#c6ff00', tag: 'Dominio Radical · Nivel 3', short: '√(x² - 7x + 10)',
+                stmt: R`Determina el dominio de la función: $f(x) = \sqrt{x^2 - 7x + 10}$.`,
+                preview: R`f(x)=\sqrt{x^2-7x+10}`,
+                p: { a: 1, b: -7, c: 10, r1: 2, r2: 5, inside: false, expr: 'x^2 - 7x + 10' },
+                steps: [
+                    { t: 'Condición de existencia', tex: [R`x^2 - 7x + 10 \ge 0`], say: R`Planteamos la inecuación cuadrática $x^2 - 7x + 10 \ge 0$.` },
+                    { t: 'Factorizamos y hallamos puntos críticos', tex: [R`(x - 2)(x - 5) \ge 0`, R`\text{Puntos críticos: } x_1 = 2,\quad x_2 = 5`], say: R`Los puntos críticos son $2$ y $5$, ambos cerrados porque la desigualdad es $\ge$.` },
+                    { t: 'Regla de signos en la recta real', tex: [R`\text{Zonas: } (+)\ \big|\ (-)\ \big|\ (+)`], say: R`Entre $2$ y $5$ el radicando es negativo y la raíz no existe en $\mathbb{R}$.` },
+                    { t: 'Dominio final', final: true, tex: [R`\text{Dom}(f) = \langle-\infty; 2] \cup [5; +\infty\rangle`], say: R`¡Excelente! $\text{Dom}(f) = \langle-\infty; 2] \cup [5; +\infty\rangle$. 🎉` }
+                ]
+            },
+            {
+                id: 9, block: 'radq', emoji: '√', color: '#c6ff00', tag: 'Dominio Radical · Nivel 4', short: '√(x² - x - 12)',
+                stmt: R`Determina el dominio de la función: $f(x) = \sqrt{x^2 - x - 12}$.`,
+                preview: R`f(x)=\sqrt{x^2-x-12}`,
+                p: { a: 1, b: -1, c: -12, r1: -3, r2: 4, inside: false, expr: 'x^2 - x - 12' },
+                steps: [
+                    { t: 'Condición de existencia', tex: [R`x^2 - x - 12 \ge 0`], say: R`Exigimos $x^2 - x - 12 \ge 0$.` },
+                    { t: 'Factorizamos y hallamos puntos críticos', tex: [R`(x + 3)(x - 4) \ge 0`, R`\text{Puntos críticos: } x_1 = -3,\quad x_2 = 4`], say: R`Factorizamos: $(-4)(+3) = -12$ y $-4 + 3 = -1$.` },
+                    { t: 'Regla de signos en la recta real', tex: [R`\text{Zonas: } (+)\ \big|\ (-)\ \big|\ (+)`], say: R`Las zonas válidas son los rayos exteriores desde $-3$ y $4$.` },
+                    { t: 'Dominio final', final: true, tex: [R`\text{Dom}(f) = \langle-\infty; -3] \cup [4; +\infty\rangle`], say: R`¡Muy bien! $\text{Dom}(f) = \langle-\infty; -3] \cup [4; +\infty\rangle$. 🎉` }
+                ]
+            },
+            {
+                id: 10, block: 'radq', emoji: '🔥', color: '#c6ff00', tag: 'Dominio Radical · Reto', short: '√(9 - x²)',
+                stmt: R`Determina el dominio de la función: $f(x) = \sqrt{9 - x^2}$.`,
+                preview: R`f(x)=\sqrt{9-x^2}`,
+                p: { a: -1, b: 0, c: 9, r1: -3, r2: 3, inside: true, expr: '9 - x^2' },
+                steps: [
+                    { t: 'Condición de existencia', tex: [R`9 - x^2 \ge 0`], say: R`¡Ojo con el signo negativo delante de $x^2$! Aquí la parábola abre hacia abajo.` },
+                    { t: 'Diferencia de cuadrados (o cambio de signo)', tex: [R`(3 - x)(3 + x) \ge 0 \iff x^2 - 9 \le 0`, R`\text{Puntos críticos: } x_1 = -3,\quad x_2 = 3`], say: R`Si multiplicamos por $-1$, la desigualdad cambia a $\le 0$: buscamos la zona central.` },
+                    { t: 'Regla de signos para 9 − x²', tex: [R`\text{Zonas de } 9 - x^2:\quad (-)\ \big|\ (+)\ \big|\ (-)`], say: R`Solo entre $-3$ y $3$ el radicando $9 - x^2$ es mayor o igual a cero.` },
+                    { t: 'Dominio final', final: true, tex: [R`\text{Dom}(f) = [-3; 3]`], say: R`¡Reto logrado! El dominio es el intervalo cerrado $[-3; 3]$. 🎉` }
+                ]
+            },
+
+            // --- BLOQUE 3: DOMINIO ÍNDICE PAR (11-15) ---
+            {
+                id: 11, block: 'rade', emoji: '⁴√', color: '#ffb800', tag: 'Dominio Índice Par · Nivel 1', short: '⁴√(x - 6)',
+                stmt: R`Determine el dominio de la función: $f(x) = \sqrt[4]{x - 6}$.`,
+                preview: R`f(x)=\sqrt[4]{x-6}`,
+                p: { n: 4, a: 1, b: -6, x0: 6, dir: 1, expr: 'x - 6' },
+                steps: [
+                    { t: 'Identificamos el índice par', tex: [R`\text{Índice } 4 \text{ (par)} \implies x - 6 \ge 0`], say: R`Como el índice $4$ es **par**, el radicando $x - 6$ debe ser mayor o igual a cero.` },
+                    { t: 'Despejamos x', tex: [R`x \ge 6`], say: R`Sumamos $6$ a ambos lados y ubicamos el punto crítico cerrado $x_0 = 6$.` },
+                    { t: 'Dominio final', final: true, tex: [R`\text{Dom}(f) = [6; +\infty\rangle`], say: R`¡Perfecto! El dominio va desde $6$ cerrado hasta $+\infty$. 🎉` }
+                ]
+            },
+            {
+                id: 12, block: 'rade', emoji: '⁸√', color: '#ffb800', tag: 'Dominio Índice Par · Nivel 2', short: '⁸√(2x - 14)',
+                stmt: R`Determine el dominio de la función: $f(x) = \sqrt[8]{2x - 14}$.`,
+                preview: R`f(x)=\sqrt[8]{2x-14}`,
+                p: { n: 8, a: 2, b: -14, x0: 7, dir: 1, expr: '2x - 14' },
+                steps: [
+                    { t: 'Identificamos el índice par', tex: [R`\text{Índice } 8 \text{ (par)} \implies 2x - 14 \ge 0`], say: R`Índice $8$ es par, así que exigimos $2x - 14 \ge 0$.` },
+                    { t: 'Despejamos x', tex: [R`2x \ge 14 \implies x \ge \dfrac{14}{2} \implies x \ge 7`], say: R`Dividimos entre $2$ (positivo, no cambia el sentido) y hallamos $x_0 = 7$.` },
+                    { t: 'Dominio final', final: true, tex: [R`\text{Dom}(f) = [7; +\infty\rangle`], say: R`¡Genial! $\text{Dom}(f) = [7; +\infty\rangle$. 🎉` }
+                ]
+            },
+            {
+                id: 13, block: 'rade', emoji: '⁶√', color: '#ffb800', tag: 'Dominio Índice Par · Nivel 3', short: '⁶√(3x + 12)',
+                stmt: R`Determine el dominio de la función: $f(x) = \sqrt[6]{3x + 12}$.`,
+                preview: R`f(x)=\sqrt[6]{3x+12}`,
+                p: { n: 6, a: 3, b: 12, x0: -4, dir: 1, expr: '3x + 12' },
+                steps: [
+                    { t: 'Identificamos el índice par', tex: [R`\text{Índice } 6 \text{ (par)} \implies 3x + 12 \ge 0`], say: R`Índice $6$ es par: planteamos $3x + 12 \ge 0$.` },
+                    { t: 'Despejamos x', tex: [R`3x \ge -12 \implies x \ge -\dfrac{12}{3} \implies x \ge -4`], say: R`Ubicamos $x_0 = -4$ con punto cerrado en la recta real.` },
+                    { t: 'Dominio final', final: true, tex: [R`\text{Dom}(f) = [-4; +\infty\rangle`], say: R`¡Muy bien! $\text{Dom}(f) = [-4; +\infty\rangle$. 🎉` }
+                ]
+            },
+            {
+                id: 14, block: 'rade', emoji: '⁶√', color: '#ffb800', tag: 'Dominio Índice Par · Nivel 4', short: '⁶√(15 - 3x)',
+                stmt: R`Determine el dominio de la función: $f(x) = \sqrt[6]{15 - 3x}$.`,
+                preview: R`f(x)=\sqrt[6]{15-3x}`,
+                p: { n: 6, a: -3, b: 15, x0: 5, dir: -1, expr: '15 - 3x' },
+                steps: [
+                    { t: 'Identificamos el índice par', tex: [R`\text{Índice } 6 \text{ (par)} \implies 15 - 3x \ge 0`], say: R`Cuidado: el coeficiente de $x$ es **negativo** ($-3$).` },
+                    { t: 'Despejamos x cuidando el signo', tex: [R`15 \ge 3x \implies 5 \ge x \iff x \le 5`], say: R`Pasamos $3x$ sumando a la derecha (o dividimos por $-3$ invirtiendo el signo): $x \le 5$.` },
+                    { t: 'Dominio final', final: true, tex: [R`\text{Dom}(f) = \langle-\infty; 5]`], say: R`¡Excelente! Ahora el rayo apunta hacia $-\infty$: $\langle-\infty; 5]$. 🎉` }
+                ]
+            },
+            {
+                id: 15, block: 'rade', emoji: '🔥', color: '#ffb800', tag: 'Dominio Índice Par · Reto', short: '⁴√(16 - 4x) + 3',
+                stmt: R`Determine el dominio de la función: $f(x) = \sqrt[4]{16 - 4x} + 3$.`,
+                preview: R`f(x)=\sqrt[4]{16-4x}+3`,
+                p: { n: 4, a: -4, b: 16, x0: 4, dir: -1, expr: '16 - 4x', extra: '+ 3' },
+                steps: [
+                    { t: 'Analizamos la raíz (el +3 externo no restringe)', tex: [R`\text{Índice } 4 \text{ (par)} \implies 16 - 4x \ge 0`], say: R`El $+3$ fuera de la raíz solo desplaza la gráfica hacia arriba; **no afecta al dominio**.` },
+                    { t: 'Despejamos x', tex: [R`16 \ge 4x \implies 4 \ge x \iff x \le 4`], say: R`Obtenemos $x \le 4$, con punto cerrado en $4$.` },
+                    { t: 'Dominio final', final: true, tex: [R`\text{Dom}(f) = \langle-\infty; 4]`], say: R`¡Reto completado! $\text{Dom}(f) = \langle-\infty; 4]$. 🎉` }
+                ]
+            },
+
+            // --- BLOQUE 4: FUNCIÓN CUADRÁTICA (16-20) ---
+            {
+                id: 16, block: 'quad', emoji: '〰️', color: '#a855f7', tag: 'Función Cuadrática · Nivel 1', short: 'x² - 4x + 7',
+                stmt: R`Sea la función $f(x) = x^2 - 4x + 7$. Calcular su vértice, rango y graficar la función cuadrática.`,
+                preview: R`f(x)=x^2-4x+7`,
+                p: { a: 1, b: -4, c: 7, h: 2, k: 3, roots: [] },
+                steps: [
+                    { t: 'Coeficientes y sentido de apertura', tex: [R`a = 1,\quad b = -4,\quad c = 7`, R`a = 1 > 0 \implies \text{la parábola abre hacia arriba } (\uparrow)`], say: R`Como $a = 1 > 0$, la parábola abre hacia arriba y su vértice será el punto **mínimo**.` },
+                    { t: 'Calculamos el vértice V(h; k)', tex: [R`h = -\dfrac{b}{2a} = -\dfrac{-4}{2(1)} = 2`, R`k = f(2) = 2^2 - 4(2) + 7 = 3 \implies V(2; 3)`], say: R`Ubicamos el eje de simetría $x = 2$ y el vértice $V(2; 3)$.` },
+                    { t: 'Forma canónica y corte con el eje Y', tex: [R`f(x) = (x - 2)^2 + 3`, R`\text{Corte con eje } Y:\ (0; 7)\quad (\text{sin cortes con eje } X)`], say: R`Como el mínimo es $y = 3 > 0$, la parábola no corta al eje $X$, pero sí al eje $Y$ en $(0; 7)$.` },
+                    { t: 'Rango y gráfica final', final: true, tex: [R`V(2; 3),\qquad \text{Ran}(f) = [3; +\infty\rangle`], say: R`¡Perfecto! El rango va desde $k = 3$ hacia $+\infty$. 🎉` }
+                ]
+            },
+            {
+                id: 17, block: 'quad', emoji: '〰️', color: '#a855f7', tag: 'Función Cuadrática · Nivel 2', short: 'x² + 8x + 19',
+                stmt: R`Sea la función $f(x) = x^2 + 8x + 19$. Calcular su vértice, rango y graficar la función cuadrática.`,
+                preview: R`f(x)=x^2+8x+19`,
+                p: { a: 1, b: 8, c: 19, h: -4, k: 3, roots: [] },
+                steps: [
+                    { t: 'Coeficientes y sentido de apertura', tex: [R`a = 1,\quad b = 8,\quad c = 19`, R`a = 1 > 0 \implies \text{abre hacia arriba } (\uparrow)`], say: R`Con $a = 1 > 0$, la parábola abre hacia arriba.` },
+                    { t: 'Calculamos el vértice V(h; k)', tex: [R`h = -\dfrac{8}{2(1)} = -4`, R`k = f(-4) = (-4)^2 + 8(-4) + 19 = 3 \implies V(-4; 3)`], say: R`El vértice está en el segundo cuadrante: $V(-4; 3)$.` },
+                    { t: 'Forma canónica y corte con el eje Y', tex: [R`f(x) = (x + 4)^2 + 3`, R`\text{Corte con eje } Y:\ (0; 19)`], say: R`La curva es simétrica respecto a la recta vertical $x = -4$.` },
+                    { t: 'Rango y gráfica final', final: true, tex: [R`V(-4; 3),\qquad \text{Ran}(f) = [3; +\infty\rangle`], say: R`¡Excelente! $\text{Ran}(f) = [3; +\infty\rangle$. 🎉` }
+                ]
+            },
+            {
+                id: 18, block: 'quad', emoji: '〰️', color: '#a855f7', tag: 'Función Cuadrática · Nivel 3', short: 'x² - 2x - 3',
+                stmt: R`Sea la función $f(x) = x^2 - 2x - 3$. Calcular su vértice, rango y graficar la función cuadrática.`,
+                preview: R`f(x)=x^2-2x-3`,
+                p: { a: 1, b: -2, c: -3, h: 1, k: -4, roots: [-1, 3] },
+                steps: [
+                    { t: 'Coeficientes y sentido de apertura', tex: [R`a = 1,\quad b = -2,\quad c = -3`, R`a = 1 > 0 \implies \text{abre hacia arriba } (\uparrow)`], say: R`La parábola abre hacia arriba y corta al eje $Y$ en $(0; -3)$.` },
+                    { t: 'Calculamos el vértice V(h; k)', tex: [R`h = -\dfrac{-2}{2(1)} = 1`, R`k = f(1) = 1^2 - 2(1) - 3 = -4 \implies V(1; -4)`], say: R`El vértice mínimo es $V(1; -4)$.` },
+                    { t: 'Cortes con los ejes', tex: [R`x^2 - 2x - 3 = (x - 3)(x + 1) = 0 \implies x = -1,\ x = 3`, R`\text{Corte eje } Y:\ (0; -3)`], say: R`¡Aquí sí hay cortes con el eje $X$! La parábola cruza en $(-1; 0)$ y $(3; 0)$.` },
+                    { t: 'Rango y gráfica final', final: true, tex: [R`V(1; -4),\qquad \text{Ran}(f) = [-4; +\infty\rangle`], say: R`¡Muy bien! El rango parte desde $-4$ hacia $+\infty$. 🎉` }
+                ]
+            },
+            {
+                id: 19, block: 'quad', emoji: '〰️', color: '#a855f7', tag: 'Función Cuadrática · Nivel 4', short: 'x² - 6x + 5',
+                stmt: R`Sea la función $f(x) = x^2 - 6x + 5$. Calcular su vértice, rango y graficar la función cuadrática.`,
+                preview: R`f(x)=x^2-6x+5`,
+                p: { a: 1, b: -6, c: 5, h: 3, k: -4, roots: [1, 5] },
+                steps: [
+                    { t: 'Coeficientes y sentido de apertura', tex: [R`a = 1,\quad b = -6,\quad c = 5`, R`a = 1 > 0 \implies \text{abre hacia arriba } (\uparrow)`], say: R`Abre hacia arriba y corta al eje $Y$ en $(0; 5)$.` },
+                    { t: 'Calculamos el vértice V(h; k)', tex: [R`h = -\dfrac{-6}{2(1)} = 3`, R`k = f(3) = 3^2 - 6(3) + 5 = -4 \implies V(3; -4)`], say: R`El vértice está en $V(3; -4)$.` },
+                    { t: 'Cortes con los ejes', tex: [R`x^2 - 6x + 5 = (x - 1)(x - 5) = 0 \implies x = 1,\ x = 5`, R`\text{Corte eje } Y:\ (0; 5)`], say: R`Los cortes con el eje $X$ son $(1; 0)$ y $(5; 0)$, equidistantes del eje $x=3$.` },
+                    { t: 'Rango y gráfica final', final: true, tex: [R`V(3; -4),\qquad \text{Ran}(f) = [-4; +\infty\rangle`], say: R`¡Genial! $\text{Ran}(f) = [-4; +\infty\rangle$. 🎉` }
+                ]
+            },
+            {
+                id: 20, block: 'quad', emoji: '🔥', color: '#a855f7', tag: 'Función Cuadrática · Reto', short: '-x² + 4x + 1',
+                stmt: R`Sea la función $f(x) = -x^2 + 4x + 1$. Calcular su vértice, rango y graficar la función cuadrática.`,
+                preview: R`f(x)=-x^2+4x+1`,
+                p: { a: -1, b: 4, c: 1, h: 2, k: 5, roots: [2 - Math.sqrt(5), 2 + Math.sqrt(5)] },
+                steps: [
+                    { t: 'Coeficientes y sentido de apertura', tex: [R`a = -1,\quad b = 4,\quad c = 1`, R`a = -1 < 0 \implies \text{abre hacia abajo } (\downarrow)`], say: R`¡Atención! Como $a = -1 < 0$, la parábola abre hacia abajo y el vértice es el punto **máximo**.` },
+                    { t: 'Calculamos el vértice V(h; k)', tex: [R`h = -\dfrac{4}{2(-1)} = 2`, R`k = f(2) = -(2)^2 + 4(2) + 1 = 5 \implies V(2; 5)`], say: R`El punto más alto de la parábola es $V(2; 5)$.` },
+                    { t: 'Forma canónica y corte con el eje Y', tex: [R`f(x) = -(x - 2)^2 + 5`, R`\text{Corte eje } Y:\ (0; 1)`], say: R`Desde la cima $V(2; 5)$, las ramas bajan simétricamente hacia $-\infty$.` },
+                    { t: 'Rango y gráfica final', final: true, tex: [R`V(2; 5),\qquad \text{Ran}(f) = \langle-\infty; 5]`], say: R`¡Reto superado! Como abre hacia abajo, $\text{Ran}(f) = \langle-\infty; 5]$. 🎉` }
+                ]
+            },
+
+            // --- BLOQUE 5: TRIGONOMETRÍA (21-25) ---
+            {
+                id: 21, block: 'trig', emoji: '📐', color: '#ff6b4a', tag: 'Trigonometría · Nivel 1', short: 'sen 20°+sen 40°-sen 80°',
+                stmt: R`Simplifica: $E = \operatorname{sen} 20^\circ + \operatorname{sen} 40^\circ - \operatorname{sen} 80^\circ$.`,
+                preview: R`\operatorname{sen} 20^\circ+\operatorname{sen} 40^\circ-\operatorname{sen} 80^\circ`,
+                p: { A: 40, B: 20, fn: 'sen', mid: 30, diff: 10, notable: 'sen 30° = 1/2', mode: 'sub', comp: 'cos 10° = sen 80°', ans: '0' },
+                steps: [
+                    { t: 'Agrupamos la suma de senos', tex: [R`E = (\operatorname{sen} 40^\circ + \operatorname{sen} 20^\circ) - \operatorname{sen} 80^\circ`], say: R`Agrupamos $\operatorname{sen} 40^\circ + \operatorname{sen} 20^\circ$ porque su semisuma es $30^\circ$ (ángulo notable).` },
+                    { t: 'Transformamos de suma a producto', tex: [R`E = 2\operatorname{sen}\!\left(\dfrac{40^\circ+20^\circ}{2}\right)\cos\!\left(\dfrac{40^\circ-20^\circ}{2}\right) - \operatorname{sen} 80^\circ`, R`E = 2\operatorname{sen} 30^\circ\cos 10^\circ - \operatorname{sen} 80^\circ`], say: R`Mira en el círculo unitario la bisectriz de $30^\circ$ y la semidiferencia de $10^\circ$.` },
+                    { t: 'Reemplazamos el valor notable', tex: [R`\operatorname{sen} 30^\circ = \dfrac{1}{2} \implies E = 2\left(\dfrac{1}{2}\right)\cos 10^\circ - \operatorname{sen} 80^\circ`, R`E = \cos 10^\circ - \operatorname{sen} 80^\circ`], say: R`El factor $2$ y $\frac{1}{2}$ se cancelan, dejándonos $\cos 10^\circ - \operatorname{sen} 80^\circ$.` },
+                    { t: 'Ángulos complementarios y resultado', final: true, tex: [R`10^\circ + 80^\circ = 90^\circ \implies \cos 10^\circ = \operatorname{sen} 80^\circ`, R`E = \operatorname{sen} 80^\circ - \operatorname{sen} 80^\circ = 0`], say: R`¡Exacto! Como son complementarios, se restan y resulta $E = 0$. 🎉` }
+                ]
+            },
+            {
+                id: 22, block: 'trig', emoji: '📐', color: '#ff6b4a', tag: 'Trigonometría · Nivel 2', short: 'cos 50°+cos 70°-cos 10°',
+                stmt: R`Simplifica: $E = \cos 50^\circ + \cos 70^\circ - \cos 10^\circ$.`,
+                preview: R`\cos 50^\circ+\cos 70^\circ-\cos 10^\circ`,
+                p: { A: 70, B: 50, fn: 'cos', mid: 60, diff: 10, notable: 'cos 60° = 1/2', mode: 'sub', comp: 'cos 10° − cos 10° = 0', ans: '0' },
+                steps: [
+                    { t: 'Agrupamos la suma de cosenos', tex: [R`E = (\cos 70^\circ + \cos 50^\circ) - \cos 10^\circ`], say: R`Agrupamos $\cos 70^\circ + \cos 50^\circ$: su promedio es $60^\circ$, ¡ángulo notable!` },
+                    { t: 'Transformamos de suma a producto', tex: [R`E = 2\cos\!\left(\dfrac{70^\circ+50^\circ}{2}\right)\cos\!\left(\dfrac{70^\circ-50^\circ}{2}\right) - \cos 10^\circ`, R`E = 2\cos 60^\circ\cos 10^\circ - \cos 10^\circ`], say: R`Aplicamos la identidad de suma de cosenos a producto.` },
+                    { t: 'Reemplazamos cos 60° = 1/2', tex: [R`E = 2\left(\dfrac{1}{2}\right)\cos 10^\circ - \cos 10^\circ`, R`E = \cos 10^\circ - \cos 10^\circ`], say: R`Se simplifica $2 \cdot \frac{1}{2} = 1$.` },
+                    { t: 'Resultado final', final: true, tex: [R`E = 0`], say: R`¡Excelente! Dos términos idénticos que se restan dan $E = 0$. 🎉` }
+                ]
+            },
+            {
+                id: 23, block: 'trig', emoji: '📐', color: '#ff6b4a', tag: 'Trigonometría · Nivel 3', short: '(sen 50°+sen 10°)/cos 20°',
+                stmt: R`Simplifica: $E = \dfrac{\operatorname{sen} 50^\circ + \operatorname{sen} 10^\circ}{\cos 20^\circ}$.`,
+                preview: R`\frac{\operatorname{sen} 50^\circ+\operatorname{sen} 10^\circ}{\cos 20^\circ}`,
+                p: { A: 50, B: 10, fn: 'sen', mid: 30, diff: 20, notable: 'sen 30° = 1/2', mode: 'div', cancel: 'cos 20°', ans: '1' },
+                steps: [
+                    { t: 'Identificamos el numerador', tex: [R`\text{Numerador: } \operatorname{sen} 50^\circ + \operatorname{sen} 10^\circ`], say: R`Observamos los ángulos $50^\circ$ y $10^\circ$: semisuma $30^\circ$ y semidiferencia $20^\circ$.` },
+                    { t: 'Transformamos suma a producto', tex: [R`E = \dfrac{2\operatorname{sen}\!\left(\frac{50^\circ+10^\circ}{2}\right)\cos\!\left(\frac{50^\circ-10^\circ}{2}\right)}{\cos 20^\circ} = \dfrac{2\operatorname{sen} 30^\circ\cos 20^\circ}{\cos 20^\circ}`], say: R`¡Apareció $\cos 20^\circ$ arriba y abajo!` },
+                    { t: 'Reemplazamos el notable y simplificamos', tex: [R`E = \dfrac{2\left(\frac{1}{2}\right)\cancel{\cos 20^\circ}}{\cancel{\cos 20^\circ}}`], say: R`Cancelamos el factor común $\cos 20^\circ$ y multiplicamos $2 \cdot \frac{1}{2}$.` },
+                    { t: 'Resultado final', final: true, tex: [R`E = 1`], say: R`¡Muy bien! Toda la expresión se reduce a $E = 1$. 🎉` }
+                ]
+            },
+            {
+                id: 24, block: 'trig', emoji: '📐', color: '#ff6b4a', tag: 'Trigonometría · Nivel 4', short: '(cos 80°+cos 40°)/cos 20°',
+                stmt: R`Simplifica: $E = \dfrac{\cos 80^\circ + \cos 40^\circ}{\cos 20^\circ}$.`,
+                preview: R`\frac{\cos 80^\circ+\cos 40^\circ}{\cos 20^\circ}`,
+                p: { A: 80, B: 40, fn: 'cos', mid: 60, diff: 20, notable: 'cos 60° = 1/2', mode: 'div', cancel: 'cos 20°', ans: '1' },
+                steps: [
+                    { t: 'Identificamos el numerador', tex: [R`\text{Numerador: } \cos 80^\circ + \cos 40^\circ`], say: R`Semisuma de $80^\circ$ y $40^\circ$ es $60^\circ$; semidiferencia es $20^\circ$.` },
+                    { t: 'Transformamos suma a producto', tex: [R`E = \dfrac{2\cos 60^\circ\cos 20^\circ}{\cos 20^\circ}`], say: R`Usamos $\cos A + \cos B = 2\cos\left(\frac{A+B}{2}\right)\cos\left(\frac{A-B}{2}\right)$.` },
+                    { t: 'Reemplazamos cos 60° = 1/2 y simplificamos', tex: [R`E = \dfrac{2\left(\frac{1}{2}\right)\cancel{\cos 20^\circ}}{\cancel{\cos 20^\circ}}`], say: R`Se cancela $\cos 20^\circ$ y $2 \cdot \frac{1}{2} = 1$.` },
+                    { t: 'Resultado final', final: true, tex: [R`E = 1`], say: R`¡Perfecto! El resultado es $E = 1$. 🎉` }
+                ]
+            },
+            {
+                id: 25, block: 'trig', emoji: '🔥', color: '#ff6b4a', tag: 'Trigonometría · Reto', short: '(sen 70°+sen 50°)/cos 10°',
+                stmt: R`Simplifica: $E = \dfrac{\operatorname{sen} 70^\circ + \operatorname{sen} 50^\circ}{\cos 10^\circ}$.`,
+                preview: R`\frac{\operatorname{sen} 70^\circ+\operatorname{sen} 50^\circ}{\cos 10^\circ}`,
+                p: { A: 70, B: 50, fn: 'sen', mid: 60, diff: 10, notable: 'sen 60° = √3/2', mode: 'div', cancel: 'cos 10°', ans: '√3' },
+                steps: [
+                    { t: 'Identificamos el numerador', tex: [R`\text{Numerador: } \operatorname{sen} 70^\circ + \operatorname{sen} 50^\circ`], say: R`Semisuma: $60^\circ$. Semidiferencia: $10^\circ$.` },
+                    { t: 'Transformamos suma a producto', tex: [R`E = \dfrac{2\operatorname{sen} 60^\circ\cos 10^\circ}{\cos 10^\circ}`], say: R`Ahora tenemos $\operatorname{sen} 60^\circ$ multiplicado por $\cos 10^\circ$.` },
+                    { t: 'Reemplazamos sen 60° = √3/2 y simplificamos', tex: [R`E = \dfrac{2\left(\frac{\sqrt{3}}{2}\right)\cancel{\cos 10^\circ}}{\cancel{\cos 10^\circ}}`], say: R`El $2$ del numerador se va con el $2$ del denominador y se cancela $\cos 10^\circ$.` },
+                    { t: 'Resultado final', final: true, tex: [R`E = \sqrt{3}`], say: R`¡Reto trigonométrico superado! $E = \sqrt{3}$. 🎉` }
+                ]
+            },
+
+            // --- BLOQUE 6: PARÁBOLA Y LADO RECTO (26-30) ---
+            {
+                id: 26, block: 'para', emoji: '🎯', color: '#22e07a', tag: 'Parábola · Nivel 1', short: 'y² = 8x',
+                stmt: R`Sea la ecuación de la parábola $y^2 = 8x$. Calcular la longitud del lado recto ($LR$) y realizar su gráfica.`,
+                preview: R`y^2=8x \implies LR,\ F`,
+                p: { axis: 'x', p: 2, lr: 8, dirTxt: 'derecha (→)' },
+                steps: [
+                    { t: 'Identificamos la ecuación canónica', tex: [R`y^2 = 4px \quad \text{con vértice } V(0; 0)`, R`\text{Eje focal horizontal (eje } X\text{)}`], say: R`Como $y$ está al cuadrado, el eje focal es horizontal y el vértice está en el origen $V(0; 0)$.` },
+                    { t: 'Hallamos p, foco F y directriz', tex: [R`4p = 8 \implies p = 2 > 0 \text{ (abre a la derecha } \rightarrow\text{)}`, R`F(2; 0),\qquad \text{Directriz: } x = -2`], say: R`Ubicamos el foco en $F(2; 0)$ y la directriz punteada en $x = -2$.` },
+                    { t: 'Calculamos el Lado Recto (LR)', tex: [R`LR = |4p| = |8| = 8`, R`\text{Extremos del } LR:\ L(2; 4) \text{ y } R(2; -4)`], say: R`El lado recto mide $8$: sube $4$ unidades y baja $4$ unidades desde el foco $F(2; 0)$.` },
+                    { t: 'Gráfica y respuesta final', final: true, tex: [R`LR = 8;\quad F(2; 0)\quad (\text{abre } \rightarrow)`], say: R`¡Excelente! Pulsa **▶ Propiedad focal** para ver que $PF = d(P; \text{directriz})$. 🎉` }
+                ]
+            },
+            {
+                id: 27, block: 'para', emoji: '🎯', color: '#22e07a', tag: 'Parábola · Nivel 2', short: 'y² = -16x',
+                stmt: R`Sea la ecuación de la parábola $y^2 = -16x$. Calcular la longitud del lado recto ($LR$) y realizar su gráfica.`,
+                preview: R`y^2=-16x \implies LR,\ F`,
+                p: { axis: 'x', p: -4, lr: 16, dirTxt: 'izquierda (←)' },
+                steps: [
+                    { t: 'Identificamos la ecuación canónica', tex: [R`y^2 = 4px \quad \text{con vértice } V(0; 0)`, R`\text{Eje focal horizontal (eje } X\text{)}`], say: R`Eje focal horizontal con vértice en $V(0; 0)$.` },
+                    { t: 'Hallamos p, foco F y directriz', tex: [R`4p = -16 \implies p = -4 < 0 \text{ (abre a la izquierda } \leftarrow\text{)}`, R`F(-4; 0),\qquad \text{Directriz: } x = 4`], say: R`Como $p = -4 < 0$, el foco está a la izquierda en $F(-4; 0)$ y la directriz en $x = 4$.` },
+                    { t: 'Calculamos el Lado Recto (LR)', tex: [R`LR = |4p| = |-16| = 16`, R`\text{Extremos del } LR:\ L(-4; 8) \text{ y } R(-4; -8)`], say: R`El lado recto siempre es positivo: $LR = 16$ (8 hacia arriba y 8 hacia abajo).` },
+                    { t: 'Gráfica y respuesta final', final: true, tex: [R`LR = 16;\quad F(-4; 0)\quad (\text{abre } \leftarrow)`], say: R`¡Muy bien! Parábola horizontal abriendo a la izquierda. 🎉` }
+                ]
+            },
+            {
+                id: 28, block: 'para', emoji: '🎯', color: '#22e07a', tag: 'Parábola · Nivel 3', short: 'y² = 12x',
+                stmt: R`Sea la ecuación de la parábola $y^2 = 12x$. Calcular la longitud del lado recto ($LR$) y realizar su gráfica.`,
+                preview: R`y^2=12x \implies LR,\ F`,
+                p: { axis: 'x', p: 3, lr: 12, dirTxt: 'derecha (→)' },
+                steps: [
+                    { t: 'Identificamos la ecuación canónica', tex: [R`y^2 = 4px \quad \text{con vértice } V(0; 0)`, R`\text{Eje focal horizontal (eje } X\text{)}`], say: R`Parábola horizontal centrada en el origen $V(0; 0)$.` },
+                    { t: 'Hallamos p, foco F y directriz', tex: [R`4p = 12 \implies p = 3 > 0 \text{ (abre a la derecha } \rightarrow\text{)}`, R`F(3; 0),\qquad \text{Directriz: } x = -3`], say: R`Foco en $F(3; 0)$ y recta directriz en $x = -3$.` },
+                    { t: 'Calculamos el Lado Recto (LR)', tex: [R`LR = |4p| = 12`, R`\text{Extremos del } LR:\ L(3; 6) \text{ y } R(3; -6)`], say: R`Desde $F(3; 0)$ medimos $6$ arriba y $6$ abajo para trazar $LR = 12$.` },
+                    { t: 'Gráfica y respuesta final', final: true, tex: [R`LR = 12;\quad F(3; 0)\quad (\text{abre } \rightarrow)`], say: R`¡Genial! $LR = 12$ y $F(3; 0)$. 🎉` }
+                ]
+            },
+            {
+                id: 29, block: 'para', emoji: '🎯', color: '#22e07a', tag: 'Parábola · Nivel 4', short: 'x² = 20y',
+                stmt: R`Sea la ecuación de la parábola $x^2 = 20y$. Calcular la longitud del lado recto ($LR$) y realizar su gráfica.`,
+                preview: R`x^2=20y \implies LR,\ F`,
+                p: { axis: 'y', p: 5, lr: 20, dirTxt: 'arriba (↑)' },
+                steps: [
+                    { t: 'Identificamos la ecuación canónica', tex: [R`x^2 = 4py \quad \text{con vértice } V(0; 0)`, R`\text{Eje focal vertical (eje } Y\text{)}`], say: R`Ahora $x$ está al cuadrado: el eje focal es **vertical** (eje $Y$).` },
+                    { t: 'Hallamos p, foco F y directriz', tex: [R`4p = 20 \implies p = 5 > 0 \text{ (abre hacia arriba } \uparrow\text{)}`, R`F(0; 5),\qquad \text{Directriz: } y = -5`], say: R`Foco en $F(0; 5)$ sobre el eje $Y$ positivo y directriz horizontal $y = -5$.` },
+                    { t: 'Calculamos el Lado Recto (LR)', tex: [R`LR = |4p| = 20`, R`\text{Extremos del } LR:\ L(-10; 5) \text{ y } R(10; 5)`], say: R`El lado recto es horizontal y mide $20$ ($10$ a la izquierda y $10$ a la derecha).` },
+                    { t: 'Gráfica y respuesta final', final: true, tex: [R`LR = 20;\quad F(0; 5)\quad (\text{abre } \uparrow)`], say: R`¡Excelente! $LR = 20$ y $F(0; 5)$. 🎉` }
+                ]
+            },
+            {
+                id: 30, block: 'para', emoji: '🔥', color: '#22e07a', tag: 'Parábola · Reto', short: 'x² = -12y',
+                stmt: R`Sea la ecuación de la parábola $x^2 = -12y$. Calcular la longitud del lado recto ($LR$) y realizar su gráfica.`,
+                preview: R`x^2=-12y \implies LR,\ F`,
+                p: { axis: 'y', p: -3, lr: 12, dirTxt: 'abajo (↓)' },
+                steps: [
+                    { t: 'Identificamos la ecuación canónica', tex: [R`x^2 = 4py \quad \text{con vértice } V(0; 0)`, R`\text{Eje focal vertical (eje } Y\text{)}`], say: R`Último ejercicio: eje focal vertical con vértice en $V(0; 0)$.` },
+                    { t: 'Hallamos p, foco F y directriz', tex: [R`4p = -12 \implies p = -3 < 0 \text{ (abre hacia abajo } \downarrow\text{)}`, R`F(0; -3),\qquad \text{Directriz: } y = 3`], say: R`Como $p = -3 < 0$, el foco baja a $F(0; -3)$ y la directriz queda arriba en $y = 3$.` },
+                    { t: 'Calculamos el Lado Recto (LR)', tex: [R`LR = |4p| = |-12| = 12`, R`\text{Extremos del } LR:\ L(-6; -3) \text{ y } R(6; -3)`], say: R`El lado recto horizontal mide $12$ ($6$ a cada lado del foco).` },
+                    { t: 'Gráfica y respuesta final', final: true, tex: [R`LR = 12;\quad F(0; -3)\quad (\text{abre } \downarrow)`], say: R`¡Felicitaciones! Completaste los 30 ejercicios del Refuerzo Final. 🏆🎉` }
+                ]
+            }
+        ];
+
+        // =========================================================================
+        // 9. COMPONENTES SVG REACTIVOS (6 TIPOS DE ESCENAS)
+        // =========================================================================
+        const GeoBox = ({ w = 560, h = 360, children, label }) => (
+            <div className="viz-box relative" style={{ '--ar': `${w} / ${h}` }}>
+                <svg viewBox={`0 0 ${w} ${h}`} preserveAspectRatio="xMidYMid meet" className="absolute inset-0 w-full h-full" role="img" aria-label={label}>
+                    <defs>
+                        <filter id="glow" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="4" result="b" /><feMerge><feMergeNode in="b" /><feMergeNode in="SourceGraphic" /></feMerge></filter>
+                        <marker id="arrDark" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#475569" /></marker>
+                        <marker id="arrNeon" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#ff2e93" /></marker>
+                        <marker id="arrEm" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#10b981" /></marker>
+                    </defs>
+                    <rect x="2" y="2" width={w - 4} height={h - 4} rx="20" fill="#fbf7ff" stroke="#e9d5ff" strokeWidth="3" />
+                    {children}
+                </svg>
+            </div>
+        );
+
+        const Lbl = ({ x, y, children, color = '#1e1b4b', size = 15, anchor = 'middle' }) => (
+            <text x={x} y={y} textAnchor={anchor} dominantBaseline="middle" fontSize={size} fill={color} stroke="#ffffff" strokeWidth={size * 0.28} strokeLinejoin="round">{children}</text>
+        );
+        const Badge = ({ x, y, children, color = '#ff2e93', size = 16 }) => {
+            const w = Math.max(110, String(children).length * size * 0.56 + 22), h = size * 1.85;
+            return (
+                <g className="animate-popIn">
+                    <rect x={x - w / 2} y={y - h / 2} width={w} height={h} rx={h / 2} fill="#ffffff" stroke={color} strokeWidth={3} />
+                    <text x={x} y={y + 1} textAnchor="middle" dominantBaseline="middle" fontSize={size} fill={color}>{children}</text>
+                </g>
+            );
+        };
+
+        const useAnim = (ms = 2400) => {
+            const [t, setT] = useState(null); const raf = useRef(null);
+            useEffect(() => () => cancelAnimationFrame(raf.current), []);
+            const play = useCallback(() => {
+                cancelAnimationFrame(raf.current); const t0 = performance.now();
+                const tick = (now) => { const k = Math.min(1, (now - t0) / ms); setT(k); if (k < 1) raf.current = requestAnimationFrame(tick); };
+                raf.current = requestAnimationFrame(tick);
+            }, [ms]);
+            const stop = useCallback(() => { cancelAnimationFrame(raf.current); setT(null); }, []);
+            return [t, play, stop];
+        };
+
+        // --- ESCENA 1: RANGO EN INTERVALOS (Ej. 1-5) ---
+        const SceneRange = ({ ex, step, say }) => {
+            const { a, h, k, x1, x2, inc1, inc2, yMin, yMax, yMinInc, yMaxInc } = ex.p;
+            const [t, play, stop] = useAnim(2800);
+            useEffect(() => { stop(); }, [step]);
+            const W = 560, H = 360;
+            const xmin = Math.min(x1, 0) - 1.5, xmax = Math.max(x2, 0) + 1.5;
+            const ymin = Math.min(yMin, 0) - 2.2, ymax = Math.max(yMax, 0) + 2.5;
+            const sx = (x) => 55 + ((x - xmin) / (xmax - xmin)) * (W - 95);
+            const sy = (y) => (H - 42) - ((y - ymin) / (ymax - ymin)) * (H - 78);
+            const f = (x) => a * (x - h) * (x - h) + k;
+
+            const fullPts = [], domPts = [];
+            for (let i = 0; i <= 80; i++) {
+                const x = xmin + (i / 80) * (xmax - xmin), y = f(x);
+                if (y >= ymin - 2 && y <= ymax + 4) fullPts.push(`${sx(x)},${sy(y)}`);
+            }
+            for (let i = 0; i <= 50; i++) {
+                const x = x1 + (i / 50) * (x2 - x1);
+                domPts.push(`${sx(x)},${sy(f(x))}`);
+            }
+            const axX = sx(0), axY = sy(0);
+            const fin = step >= ex.steps.length - 1;
+            const animX = t !== null ? x1 + t * (x2 - x1) : null;
+            const animY = animX !== null ? f(animX) : null;
+
+            return (
+                <div className="scene-h flex flex-col gap-2 min-h-0">
+                    <div className="flex items-center justify-between">
+                        <span className="text-xs font-black uppercase tracking-wider text-sky-700">Plano cartesiano · Rango en intervalo</span>
+                        <span className="text-xs font-black text-slate-500">Paso {step + 1} de {ex.steps.length}</span>
+                    </div>
+                    <GeoBox w={W} h={H} label={`Gráfica ejercicio ${ex.id}`}>
+                        {/* Ejes */}
+                        <line x1={38} y1={axY} x2={W - 22} y2={axY} stroke="#64748b" strokeWidth="2.5" markerEnd="url(#arrDark)" />
+                        <line x1={axX} y1={H - 22} x2={axX} y2={22} stroke="#64748b" strokeWidth="2.5" markerEnd="url(#arrDark)" />
+                        <Lbl x={W - 14} y={axY + 14} size={14} color="#475569">X</Lbl>
+                        <Lbl x={axX + 14} y={20} size={14} color="#475569">Y</Lbl>
+
+                        {/* Parábola completa suave */}
+                        <polyline points={fullPts.join(' ')} fill="none" stroke="#cbd5e1" strokeWidth="3" strokeDasharray="6 5" />
+
+                        {/* Paso 1: Dominio en eje X */}
+                        <line x1={sx(x1)} y1={axY} x2={sx(x2)} y2={axY} stroke="#0284c7" strokeWidth="7" strokeLinecap="round" />
+                        <circle cx={sx(x1)} cy={axY} r="6.5" fill={inc1 ? '#0284c7' : '#fff'} stroke="#0284c7" strokeWidth="3" />
+                        <circle cx={sx(x2)} cy={axY} r="6.5" fill={inc2 ? '#0284c7' : '#fff'} stroke="#0284c7" strokeWidth="3" />
+                        <Lbl x={sx(x1)} y={axY + 20} size={13} color="#0369a1">{x1}</Lbl>
+                        <Lbl x={sx(x2)} y={axY + 20} size={13} color="#0369a1">{x2}</Lbl>
+
+                        {/* Paso 2: Eje de simetría x = h */}
+                        {step >= 1 && (
+                            <g className="geo-in">
+                                <line x1={sx(h)} y1={30} x2={sx(h)} y2={H - 30} stroke="#a855f7" strokeWidth="2.5" strokeDasharray="6 5" />
+                                <Lbl x={sx(h)} y={24} size={13} color="#7c3aed">{`x = ${h}`}</Lbl>
+                            </g>
+                        )}
+
+                        {/* Paso 3: Arco iluminado + vértice */}
+                        {step >= 2 && (
+                            <g className="geo-in">
+                                <polyline points={domPts.join(' ')} fill="none" stroke="#ff2e93" strokeWidth="5.5" filter="url(#glow)" />
+                                <circle cx={sx(h)} cy={sy(k)} r="7" fill="#10b981" stroke="#fff" strokeWidth="2.5" />
+                                <Lbl x={sx(h) + 34} y={sy(k) + 14} size={13} color="#047857">{`V(${h}; ${k})`}</Lbl>
+                                <circle cx={sx(x1)} cy={sy(f(x1))} r="6.5" fill={inc1 ? '#ff2e93' : '#fff'} stroke="#ff2e93" strokeWidth="3" />
+                                <circle cx={sx(x2)} cy={sy(f(x2))} r="6.5" fill={inc2 ? '#ff2e93' : '#fff'} stroke="#ff2e93" strokeWidth="3" />
+                            </g>
+                        )}
+
+                        {/* Paso 4 / Final: Proyección en eje Y (Rango) */}
+                        {fin && (
+                            <g className="geo-in">
+                                <line x1={sx(h)} y1={sy(yMin)} x2={axX} y2={sy(yMin)} stroke="#10b981" strokeWidth="2" strokeDasharray="5 4" />
+                                <line x1={sx(Math.abs(x1 - h) >= Math.abs(x2 - h) ? x1 : x2)} y1={sy(yMax)} x2={axX} y2={sy(yMax)} stroke="#10b981" strokeWidth="2" strokeDasharray="5 4" />
+                                <line x1={axX} y1={sy(yMin)} x2={axX} y2={sy(yMax)} stroke="#10b981" strokeWidth="8" strokeLinecap="round" filter="url(#glow)" />
+                                <circle cx={axX} cy={sy(yMin)} r="6.5" fill={yMinInc ? '#10b981' : '#fff'} stroke="#10b981" strokeWidth="3" />
+                                <circle cx={axX} cy={sy(yMax)} r="6.5" fill={yMaxInc ? '#10b981' : '#fff'} stroke="#10b981" strokeWidth="3" />
+                                <Lbl x={axX - 18} y={sy(yMin)} size={13} color="#047857">{yMin}</Lbl>
+                                <Lbl x={axX - 18} y={sy(yMax)} size={13} color="#047857">{yMax}</Lbl>
+                                <Badge x={W - 125} y={42} color="#059669">{`Ran = ${yMinInc ? '[' : '<'}${yMin}; ${yMax}${yMaxInc ? ']' : '>'}`}</Badge>
+                            </g>
+                        )}
+
+                        {/* Animación de punto recorriendo el dominio */}
+                        {animX !== null && (
+                            <g>
+                                <line x1={sx(animX)} y1={axY} x2={sx(animX)} y2={sy(animY)} stroke="#f59e0b" strokeWidth="2" strokeDasharray="4 4" />
+                                <line x1={sx(animX)} y1={sy(animY)} x2={axX} y2={sy(animY)} stroke="#f59e0b" strokeWidth="2.5" strokeDasharray="4 4" />
+                                <circle cx={sx(animX)} cy={sy(animY)} r="8" fill="#f59e0b" stroke="#fff" strokeWidth="2.5" />
+                                <circle cx={axX} cy={sy(animY)} r="6" fill="#ff2e93" stroke="#fff" strokeWidth="2" />
+                                <Lbl x={sx(animX)} y={sy(animY) - 18} size={13} color="#b45309">{`(${fmtNum(animX)}; ${fmtNum(animY)})`}</Lbl>
+                            </g>
+                        )}
+                    </GeoBox>
+                    <div className="flex flex-wrap items-center gap-1.5">
+                        <Stat label="Vértice" value={R`V(${h}; ${k})`} color="#7c3aed" on={step >= 1} />
+                        <Stat label="Rango" value={R`${yMinInc ? '[' : '\\langle'}${yMin}; ${yMax}${yMaxInc ? ']' : '\\rangle'}`} color="#059669" on={fin} />
+                        <BigBtn kind="hot" small onClick={() => { sfx('swoosh'); play(); say('Observa cómo el punto $(x; y)$ recorre la curva y proyecta su sombra sobre el eje $Y$ formando el **Rango**.'); }}>▶ Recorrer dominio</BigBtn>
+                    </div>
+                </div>
+            );
+        };
+
+        // --- ESCENA 2: DOMINIO RADICALES CUADRÁTICOS (Ej. 6-10) ---
+        const SceneRadQuad = ({ ex, step }) => {
+            const { a, b, c, r1, r2, inside, expr } = ex.p;
+            const [testX, setTestX] = useState(Math.round((r1 + r2) / 2));
+            const W = 560, H = 340, lineY = 215;
+            const xmin = r1 - 3.5, xmax = r2 + 3.5;
+            const sx = (x) => 45 + ((x - xmin) / (xmax - xmin)) * (W - 90);
+            const P = (x) => a * x * x + b * x + c;
+            const maxAbs = Math.max(Math.abs(P((r1 + r2) / 2)), Math.abs(P(xmin + 0.8)), 6);
+            const sy = (y) => lineY - (y / maxAbs) * 95;
+            const fin = step >= ex.steps.length - 1;
+
+            const curvePts = [];
+            for (let i = 0; i <= 70; i++) {
+                const x = xmin + (i / 70) * (xmax - xmin), y = P(x);
+                if (sy(y) > 25 && sy(y) < H - 25) curvePts.push(`${sx(x)},${sy(y)}`);
+            }
+            const valP = P(testX);
+            const valid = valP >= 0;
+
+            return (
+                <div className="scene-h flex flex-col gap-2 min-h-0">
+                    <div className="flex items-center justify-between">
+                        <span className="text-xs font-black uppercase tracking-wider text-lime-700">Recta real · Puntos críticos y signos</span>
+                        <span className="text-xs font-black text-slate-500">Paso {step + 1} de {ex.steps.length}</span>
+                    </div>
+                    <GeoBox w={W} h={H} label={`Recta real ejercicio ${ex.id}`}>
+                        {/* Parábola P(x) superpuesta suavemente */}
+                        <polyline points={curvePts.join(' ')} fill="none" stroke="#c084fc" strokeWidth="3" strokeDasharray="6 5" opacity="0.7" />
+                        {/* Recta real */}
+                        <line x1={26} y1={lineY} x2={W - 26} y2={lineY} stroke="#334155" strokeWidth="3.5" markerStart="url(#arrDark)" markerEnd="url(#arrDark)" />
+                        <Lbl x={32} y={lineY + 24} size={13} color="#475569">−∞</Lbl>
+                        <Lbl x={W - 32} y={lineY + 24} size={13} color="#475569">+∞</Lbl>
+
+                        {/* Paso 2: Puntos críticos */}
+                        {step >= 1 && (
+                            <g className="geo-in">
+                                <line x1={sx(r1)} y1={45} x2={sx(r1)} y2={lineY + 35} stroke="#7c3aed" strokeWidth="2" strokeDasharray="5 4" />
+                                <line x1={sx(r2)} y1={45} x2={sx(r2)} y2={lineY + 35} stroke="#7c3aed" strokeWidth="2" strokeDasharray="5 4" />
+                                <circle cx={sx(r1)} cy={lineY} r="7.5" fill="#7c3aed" stroke="#fff" strokeWidth="2.5" />
+                                <circle cx={sx(r2)} cy={lineY} r="7.5" fill="#7c3aed" stroke="#fff" strokeWidth="2.5" />
+                                <Lbl x={sx(r1)} y={lineY + 26} size={16} color="#5b21b6">{r1}</Lbl>
+                                <Lbl x={sx(r2)} y={lineY + 26} size={16} color="#5b21b6">{r2}</Lbl>
+                            </g>
+                        )}
+
+                        {/* Paso 3: Ondas de signos */}
+                        {step >= 2 && (
+                            <g className="geo-in">
+                                <path d={`M 35 ${lineY - 40} Q ${(35 + sx(r1)) / 2} ${lineY - 85} ${sx(r1)} ${lineY} Q ${(sx(r1) + sx(r2)) / 2} ${lineY + 75} ${sx(r2)} ${lineY} Q ${(sx(r2) + W - 35) / 2} ${lineY - 85} ${W - 35} ${lineY - 40}`}
+                                    fill="none" stroke="#ff2e93" strokeWidth="3" strokeDasharray="6 4" />
+                                <Lbl x={(35 + sx(r1)) / 2} y={lineY - 52} size={22} color={inside ? '#e11d48' : '#059669'}>{inside ? '−' : '+'}</Lbl>
+                                <Lbl x={(sx(r1) + sx(r2)) / 2} y={lineY - 26} size={22} color={inside ? '#059669' : '#e11d48'}>{inside ? '+' : '−'}</Lbl>
+                                <Lbl x={(sx(r2) + W - 35) / 2} y={lineY - 52} size={22} color={inside ? '#e11d48' : '#059669'}>{inside ? '−' : '+'}</Lbl>
+                            </g>
+                        )}
+
+                        {/* Paso 4 / Final: Zonas sombreadas del dominio */}
+                        {fin && (
+                            <g className="geo-in">
+                                {inside ? (
+                                    <rect x={sx(r1)} y={lineY - 12} width={sx(r2) - sx(r1)} height={24} rx="8" fill="#10b981" fillOpacity="0.45" stroke="#059669" strokeWidth="3" />
+                                ) : (
+                                    <>
+                                        <rect x={30} y={lineY - 12} width={sx(r1) - 30} height={24} rx="8" fill="#10b981" fillOpacity="0.45" stroke="#059669" strokeWidth="3" />
+                                        <rect x={sx(r2)} y={lineY - 12} width={W - 30 - sx(r2)} height={24} rx="8" fill="#10b981" fillOpacity="0.45" stroke="#059669" strokeWidth="3" />
+                                    </>
+                                )}
+                                <Badge x={W / 2} y={40} color="#059669">{inside ? `Dom = [${r1}; ${r2}]` : `Dom = <-∞; ${r1}] ∪ [${r2}; +∞>`}</Badge>
+                            </g>
+                        )}
+
+                        {/* Punto de prueba interactivo */}
+                        <g>
+                            <circle cx={sx(testX)} cy={lineY} r="9" fill={valid ? '#10b981' : '#ef4444'} stroke="#fff" strokeWidth="2.5" />
+                            <Lbl x={sx(testX)} y={lineY + 50} size={13} color={valid ? '#047857' : '#b91c1c'}>{`x = ${fmtNum(testX, 1)} → P(x) = ${fmtNum(valP, 1)}`}</Lbl>
+                        </g>
+                    </GeoBox>
+                    <div className="rounded-xl bg-white border-2 border-slate-200 px-3 py-1.5 flex flex-wrap items-center gap-2 text-xs font-black text-slate-800">
+                        <span className="text-indigo-700">🔎 Probar x:</span>
+                        <input type="range" min={r1 - 3} max={r2 + 3} step="0.5" value={testX} onChange={e => setTestX(Number(e.target.value))} className="flex-1 min-w-[110px] accent-indigo-600" />
+                        <span className={`px-2 py-0.5 rounded-lg ${valid ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'}`}>
+                            {valid ? `✓ √(${fmtNum(valP, 1)}) ∈ ℝ` : `✗ √(${fmtNum(valP, 1)}) ∉ ℝ`}
+                        </span>
+                    </div>
+                </div>
+            );
+        };
+
+        // --- ESCENA 3: DOMINIO ÍNDICE PAR (Ej. 11-15) ---
+        const SceneRadEven = ({ ex, step }) => {
+            const { n, a, b, x0, dir, expr } = ex.p;
+            const [testX, setTestX] = useState(x0);
+            const W = 560, H = 330, lineY = 205;
+            const xmin = x0 - 6, xmax = x0 + 6;
+            const sx = (x) => 45 + ((x - xmin) / (xmax - xmin)) * (W - 90);
+            const val = a * testX + b;
+            const valid = val >= 0;
+            const fin = step >= ex.steps.length - 1;
+
+            return (
+                <div className="scene-h flex flex-col gap-2 min-h-0">
+                    <div className="flex items-center justify-between">
+                        <span className="text-xs font-black uppercase tracking-wider text-amber-700">Raíz de índice par ({n}) · Recta real</span>
+                        <span className="text-xs font-black text-slate-500">Paso {step + 1} de {ex.steps.length}</span>
+                    </div>
+                    <GeoBox w={W} h={H} label={`Recta real ejercicio ${ex.id}`}>
+                        {/* Indicador de índice par */}
+                        <rect x={W / 2 - 115} y={24} width={230} height={42} rx="14" fill="#fef3c7" stroke="#f59e0b" strokeWidth="2.5" />
+                        <Lbl x={W / 2} y={45} size={16} color="#b45309">{`Índice ${n} (par) → ${expr} ≥ 0`}</Lbl>
+
+                        {/* Recta real */}
+                        <line x1={26} y1={lineY} x2={W - 26} y2={lineY} stroke="#334155" strokeWidth="3.5" markerStart="url(#arrDark)" markerEnd="url(#arrDark)" />
+                        <Lbl x={32} y={lineY + 24} size={13} color="#475569">−∞</Lbl>
+                        <Lbl x={W - 32} y={lineY + 24} size={13} color="#475569">+∞</Lbl>
+
+                        {/* Paso 2: Punto crítico x0 */}
+                        {step >= 1 && (
+                            <g className="geo-in">
+                                <line x1={sx(x0)} y1={95} x2={sx(x0)} y2={lineY + 35} stroke="#7c3aed" strokeWidth="2.5" strokeDasharray="5 4" />
+                                <circle cx={sx(x0)} cy={lineY} r="8" fill="#7c3aed" stroke="#fff" strokeWidth="2.5" />
+                                <Lbl x={sx(x0)} y={lineY + 26} size={17} color="#5b21b6">{`x₀ = ${x0}`}</Lbl>
+                            </g>
+                        )}
+
+                        {/* Paso 3 / Final: Rayo sombreado */}
+                        {fin && (
+                            <g className="geo-in">
+                                {dir === 1 ? (
+                                    <rect x={sx(x0)} y={lineY - 13} width={W - 32 - sx(x0)} height={26} rx="8" fill="#10b981" fillOpacity="0.45" stroke="#059669" strokeWidth="3" />
+                                ) : (
+                                    <rect x={32} y={lineY - 13} width={sx(x0) - 32} height={26} rx="8" fill="#10b981" fillOpacity="0.45" stroke="#059669" strokeWidth="3" />
+                                )}
+                                <Badge x={W / 2} y={115} color="#059669">{dir === 1 ? `Dom = [${x0}; +∞>` : `Dom = <-∞; ${x0}]`}</Badge>
+                            </g>
+                        )}
+
+                        {/* Punto de prueba */}
+                        <circle cx={sx(testX)} cy={lineY} r="9" fill={valid ? '#10b981' : '#ef4444'} stroke="#fff" strokeWidth="2.5" />
+                        <Lbl x={sx(testX)} y={lineY + 52} size={13} color={valid ? '#047857' : '#b91c1c'}>{`x = ${testX} → ${val}`}</Lbl>
+                    </GeoBox>
+                    <div className="rounded-xl bg-white border-2 border-slate-200 px-3 py-1.5 flex flex-wrap items-center gap-2 text-xs font-black text-slate-800">
+                        <span className="text-amber-700">🔎 Probar x:</span>
+                        <input type="range" min={x0 - 5} max={x0 + 5} step="1" value={testX} onChange={e => setTestX(Number(e.target.value))} className="flex-1 min-w-[110px] accent-amber-500" />
+                        <span className={`px-2 py-0.5 rounded-lg ${valid ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'}`}>
+                            {valid ? `✓ Radicando = ${val} ≥ 0` : `✗ Radicando = ${val} < 0`}
+                        </span>
+                    </div>
+                </div>
+            );
+        };
+
+        // --- ESCENA 4: FUNCIÓN CUADRÁTICA (Ej. 16-20) ---
+        const SceneQuadFunc = ({ ex, step, say }) => {
+            const { a, b, c, h, k, roots } = ex.p;
+            const [t, play, stop] = useAnim(2000);
+            useEffect(() => { stop(); }, [step]);
+            const W = 560, H = 360;
+            const xmin = Math.min(h - 4.5, -2), xmax = Math.max(h + 4.5, 2);
+            const ymin = a > 0 ? Math.min(k - 2, -2) : Math.min(k - 8, -3);
+            const ymax = a > 0 ? Math.max(k + 9, c + 1.5, 4) : Math.max(k + 2.5, 3);
+            const sx = (x) => 52 + ((x - xmin) / (xmax - xmin)) * (W - 88);
+            const sy = (y) => (H - 38) - ((y - ymin) / (ymax - ymin)) * (H - 72);
+            const f = (x) => a * x * x + b * x + c;
+            const axX = sx(0), axY = sy(0);
+            const fin = step >= ex.steps.length - 1;
+
+            const span = t === null ? 4.2 : 4.2 * t;
+            const pts = [];
+            for (let i = 0; i <= 70; i++) {
+                const x = (h - span) + (i / 70) * (2 * span), y = f(x);
+                if (y >= ymin - 2 && y <= ymax + 2) pts.push(`${sx(x)},${sy(y)}`);
+            }
+
+            return (
+                <div className="scene-h flex flex-col gap-2 min-h-0">
+                    <div className="flex items-center justify-between">
+                        <span className="text-xs font-black uppercase tracking-wider text-purple-700">Función cuadrática · Vértice y rango</span>
+                        <span className="text-xs font-black text-slate-500">Paso {step + 1} de {ex.steps.length}</span>
+                    </div>
+                    <GeoBox w={W} h={H} label={`Gráfica cuadrática ejercicio ${ex.id}`}>
+                        <line x1={32} y1={axY} x2={W - 22} y2={axY} stroke="#64748b" strokeWidth="2.5" markerEnd="url(#arrDark)" />
+                        <line x1={axX} y1={H - 20} x2={axX} y2={20} stroke="#64748b" strokeWidth="2.5" markerEnd="url(#arrDark)" />
+                        <Lbl x={W - 14} y={axY + 14} size={13} color="#475569">X</Lbl>
+                        <Lbl x={axX + 14} y={18} size={13} color="#475569">Y</Lbl>
+
+                        {/* Paso 1: Flecha de apertura */}
+                        <Badge x={98} y={36} color={a > 0 ? '#7c3aed' : '#e11d48'} size={14}>{a > 0 ? 'a > 0 · Abre ↑' : 'a < 0 · Abre ↓'}</Badge>
+
+                        {/* Paso 2: Eje de simetría y vértice */}
+                        {step >= 1 && (
+                            <g className="geo-in">
+                                <line x1={sx(h)} y1={28} x2={sx(h)} y2={H - 28} stroke="#a855f7" strokeWidth="2" strokeDasharray="6 5" />
+                                <circle cx={sx(h)} cy={sy(k)} r="8" fill="#ff2e93" stroke="#fff" strokeWidth="2.5" filter="url(#glow)" />
+                                <Lbl x={sx(h)} y={sy(k) + (a > 0 ? 22 : -22)} size={15} color="#be185d">{`V(${h}; ${k})`}</Lbl>
+                            </g>
+                        )}
+
+                        {/* Paso 3: Parábola y cortes */}
+                        {step >= 2 && (
+                            <g className="geo-in">
+                                <polyline points={pts.join(' ')} fill="none" stroke="#7c3aed" strokeWidth="4.5" />
+                                {c <= ymax && <><circle cx={axX} cy={sy(c)} r="5.5" fill="#0284c7" stroke="#fff" strokeWidth="2" /><Lbl x={axX + 26} y={sy(c)} size={12} color="#0369a1">{`(0; ${c})`}</Lbl></>}
+                                {roots.map((r, i) => (
+                                    <g key={i}>
+                                        <circle cx={sx(r)} cy={axY} r="5.5" fill="#f59e0b" stroke="#fff" strokeWidth="2" />
+                                        <Lbl x={sx(r)} y={axY + 18} size={12} color="#b45309">{Number.isInteger(r) ? r : fmtNum(r, 1)}</Lbl>
+                                    </g>
+                                ))}
+                            </g>
+                        )}
+
+                        {/* Paso 4 / Final: Rango en eje Y */}
+                        {fin && (
+                            <g className="geo-in">
+                                <line x1={sx(h)} y1={sy(k)} x2={axX} y2={sy(k)} stroke="#10b981" strokeWidth="2" strokeDasharray="5 4" />
+                                <line x1={axX} y1={sy(k)} x2={axX} y2={a > 0 ? 26 : H - 26} stroke="#10b981" strokeWidth="7" markerEnd="url(#arrEm)" />
+                                <circle cx={axX} cy={sy(k)} r="6.5" fill="#10b981" stroke="#fff" strokeWidth="2" />
+                                <Badge x={W - 125} y={36} color="#059669">{a > 0 ? `Ran = [${k}; +∞>` : `Ran = <-∞; ${k}]`}</Badge>
+                            </g>
+                        )}
+                    </GeoBox>
+                    <div className="flex flex-wrap items-center gap-1.5">
+                        <Stat label="Vértice" value={R`V(${h}; ${k})`} color="#ff2e93" on={step >= 1} />
+                        <Stat label="Rango" value={a > 0 ? R`[${k}; +\infty\rangle` : R`\langle-\infty; ${k}]`} color="#059669" on={fin} />
+                        <BigBtn kind="cool" small onClick={() => { sfx('swoosh'); play(); say('La parábola nace simétricamente desde el vértice $V(h; k)$.'); }}>▶ Trazar parábola</BigBtn>
+                    </div>
+                </div>
+            );
+        };
+
+        // --- ESCENA 5: TRIGONOMETRÍA (Ej. 21-25) ---
+        const SceneTrig = ({ ex, step }) => {
+            const { A, B, fn, mid, diff, notable, mode, comp, cancel, ans } = ex.p;
+            const W = 560, H = 350;
+            const ox = 85, oy = 290, R0 = 215;
+            const pt = (deg, r = R0) => [ox + r * Math.cos(deg * Math.PI / 180), oy - r * Math.sin(deg * Math.PI / 180)];
+            const pA = pt(A), pB = pt(B), pM = pt(mid);
+            const fin = step >= ex.steps.length - 1;
+
+            return (
+                <div className="scene-h flex flex-col gap-2 min-h-0">
+                    <div className="flex items-center justify-between">
+                        <span className="text-xs font-black uppercase tracking-wider text-orange-700">Circunferencia trigonométrica · Suma a producto</span>
+                        <span className="text-xs font-black text-slate-500">Paso {step + 1} de {ex.steps.length}</span>
+                    </div>
+                    <GeoBox w={W} h={H} label={`Esquema trigonométrico ejercicio ${ex.id}`}>
+                        {/* Cuadrante I */}
+                        <line x1={ox - 20} y1={oy} x2={ox + R0 + 30} y2={oy} stroke="#64748b" strokeWidth="2.5" markerEnd="url(#arrDark)" />
+                        <line x1={ox} y1={oy + 20} x2={ox} y2={oy - R0 - 25} stroke="#64748b" strokeWidth="2.5" markerEnd="url(#arrDark)" />
+                        <path d={`M ${ox + R0} ${oy} A ${R0} ${R0} 0 0 0 ${ox} ${oy - R0}`} fill="none" stroke="#cbd5e1" strokeWidth="3" />
+
+                        {/* Paso 1: Radios A y B */}
+                        <line x1={ox} y1={oy} x2={pA[0]} y2={pA[1]} stroke="#0284c7" strokeWidth="3.5" />
+                        <line x1={ox} y1={oy} x2={pB[0]} y2={pB[1]} stroke="#0284c7" strokeWidth="3.5" />
+                        <circle cx={pA[0]} cy={pA[1]} r="6" fill="#0284c7" /><Lbl x={pA[0] + 18} y={pA[1] - 8} size={14} color="#0369a1">{`${A}°`}</Lbl>
+                        <circle cx={pB[0]} cy={pB[1]} r="6" fill="#0284c7" /><Lbl x={pB[0] + 20} y={pB[1]} size={14} color="#0369a1">{`${B}°`}</Lbl>
+
+                        {/* Paso 2: Bisectriz (A+B)/2 */}
+                        {step >= 1 && (
+                            <g className="geo-in">
+                                <line x1={ox} y1={oy} x2={pM[0]} y2={pM[1]} stroke="#ff2e93" strokeWidth="4" strokeDasharray="7 4" filter="url(#glow)" />
+                                <circle cx={pM[0]} cy={pM[1]} r="7" fill="#ff2e93" stroke="#fff" strokeWidth="2" />
+                                <Lbl x={pM[0] + 34} y={pM[1] - 10} size={15} color="#be185d">{`Mid = ${mid}°`}</Lbl>
+                                <Lbl x={ox + 95} y={oy - 26} size={13} color="#7c3aed">{`Δ/2 = ${diff}°`}</Lbl>
+                            </g>
+                        )}
+
+                        {/* Paso 3: Triángulo notable 30°-60° */}
+                        {step >= 2 && (
+                            <g className="geo-in">
+                                <rect x={345} y={35} width={195} height={135} rx="16" fill="#fffbeb" stroke="#f59e0b" strokeWidth="2.5" />
+                                <Lbl x={442} y={54} size={13} color="#b45309">Triángulo Notable 30°-60°</Lbl>
+                                <polygon points="385,140 495,140 385,82" fill="#fde68a" fillOpacity="0.6" stroke="#d97706" strokeWidth="2.5" />
+                                <Lbl x={372} y={112} size={13} color="#92400e">1</Lbl>
+                                <Lbl x={440} y={154} size={13} color="#92400e">√3</Lbl>
+                                <Lbl x={450} y={102} size={13} color="#92400e">2</Lbl>
+                                <Lbl x={442} y={190} size={15} color="#c2410c">{notable}</Lbl>
+                            </g>
+                        )}
+
+                        {/* Paso 4 / Final: Simplificación y resultado */}
+                        {fin && (
+                            <g className="geo-in">
+                                <rect x={345} y={215} width={195} height={95} rx="16" fill="#ecfdf5" stroke="#10b981" strokeWidth="3" />
+                                <Lbl x={442} y={240} size={13} color="#047857">{mode === 'div' ? `Simplifica: ${cancel}` : comp}</Lbl>
+                                <Badge x={442} y={280} color="#059669" size={20}>{`E = ${ans}`}</Badge>
+                            </g>
+                        )}
+                    </GeoBox>
+                    <div className="flex flex-wrap items-center gap-1.5">
+                        <Stat label="Semisuma" value={R`\frac{${A}^\circ+${B}^\circ}{2}=${mid}^\circ`} color="#ff2e93" on={step >= 1} />
+                        <Stat label="Semidiferencia" value={R`\frac{${A}^\circ-${B}^\circ}{2}=${diff}^\circ`} color="#7c3aed" on={step >= 1} />
+                        <Stat label="Resultado" value={R`E = ${ans === '√3' ? '\\sqrt{3}' : ans}`} color="#059669" on={fin} />
+                    </div>
+                </div>
+            );
+        };
+
+        // --- ESCENA 6: PARÁBOLA Y LADO RECTO (Ej. 26-30) ---
+        const SceneParabola = ({ ex, step, say }) => {
+            const { axis, p, lr, dirTxt } = ex.p;
+            const [t, play, stop] = useAnim(2600);
+            useEffect(() => { stop(); }, [step]);
+            const W = 560, H = 360, cx = W / 2, cy = H / 2;
+            const maxCoord = Math.abs(p) * 2.8;
+            const sc = 145 / maxCoord;
+            const sx = (x) => cx + x * sc;
+            const sy = (y) => cy - y * sc;
+            const fin = step >= ex.steps.length - 1;
+
+            const pts = [];
+            const lim = Math.abs(p) * 2.5;
+            for (let i = -40; i <= 40; i++) {
+                const u = (i / 40) * lim;
+                if (axis === 'x') { const x = (u * u) / (4 * p); if (Math.abs(x) <= maxCoord * 1.15) pts.push(`${sx(x)},${sy(u)}`); }
+                else { const y = (u * u) / (4 * p); if (Math.abs(y) <= maxCoord * 1.15) pts.push(`${sx(u)},${sy(y)}`); }
+            }
+
+            // Punto animado para propiedad focal
+            let animP = null, animD = null;
+            if (t !== null) {
+                const u = (-1.8 + 3.6 * t) * Math.abs(p);
+                if (axis === 'x') { const x = (u * u) / (4 * p); animP = [x, u]; animD = [-p, u]; }
+                else { const y = (u * u) / (4 * p); animP = [u, y]; animD = [u, -p]; }
+            }
+
+            const Fx = axis === 'x' ? p : 0, Fy = axis === 'y' ? p : 0;
+            const L = axis === 'x' ? [p, 2 * Math.abs(p)] : [-2 * Math.abs(p), p];
+            const Rpt = axis === 'x' ? [p, -2 * Math.abs(p)] : [2 * Math.abs(p), p];
+
+            return (
+                <div className="scene-h flex flex-col gap-2 min-h-0">
+                    <div className="flex items-center justify-between">
+                        <span className="text-xs font-black uppercase tracking-wider text-emerald-700">Parábola canónica · Foco, directriz y LR</span>
+                        <span className="text-xs font-black text-slate-500">Paso {step + 1} de {ex.steps.length}</span>
+                    </div>
+                    <GeoBox w={W} h={H} label={`Parábola ejercicio ${ex.id}`}>
+                        {/* Ejes */}
+                        <line x1={30} y1={cy} x2={W - 24} y2={cy} stroke="#64748b" strokeWidth="2.2" markerEnd="url(#arrDark)" />
+                        <line x1={cx} y1={H - 22} x2={cx} y2={22} stroke="#64748b" strokeWidth="2.2" markerEnd="url(#arrDark)" />
+                        <Lbl x={W - 14} y={cy + 14} size={13} color="#475569">X</Lbl>
+                        <Lbl x={cx + 14} y={18} size={13} color="#475569">Y</Lbl>
+
+                        {/* Paso 1: Vértice V(0;0) */}
+                        <circle cx={cx} cy={cy} r="7" fill="#4f46e5" stroke="#fff" strokeWidth="2.5" />
+                        <Lbl x={cx - 22} y={cy + 18} size={14} color="#3730a3">V(0; 0)</Lbl>
+
+                        {/* Paso 2: Foco y directriz */}
+                        {step >= 1 && (
+                            <g className="geo-in">
+                                {axis === 'x'
+                                    ? <line x1={sx(-p)} y1={28} x2={sx(-p)} y2={H - 28} stroke="#f59e0b" strokeWidth="3" strokeDasharray="7 5" />
+                                    : <line x1={35} y1={sy(-p)} x2={W - 35} y2={sy(-p)} stroke="#f59e0b" strokeWidth="3" strokeDasharray="7 5" />}
+                                <Lbl x={axis === 'x' ? sx(-p) : W - 82} y={axis === 'x' ? 40 : sy(-p) - 14} size={13} color="#b45309">{axis === 'x' ? `x = ${-p}` : `y = ${-p}`}</Lbl>
+                                <circle cx={sx(Fx)} cy={sy(Fy)} r="8" fill="#e11d48" stroke="#fff" strokeWidth="2.5" filter="url(#glow)" />
+                                <Lbl x={sx(Fx) + (axis === 'x' ? 0 : 42)} y={sy(Fy) + (axis === 'x' ? 22 : 0)} size={14} color="#be123c">{`F(${Fx}; ${Fy})`}</Lbl>
+                            </g>
+                        )}
+
+                        {/* Paso 3: Lado Recto */}
+                        {step >= 2 && (
+                            <g className="geo-in">
+                                <line x1={sx(L[0])} y1={sy(L[1])} x2={sx(Rpt[0])} y2={sy(Rpt[1])} stroke="#ff2e93" strokeWidth="4.5" strokeDasharray="8 5" />
+                                <circle cx={sx(L[0])} cy={sy(L[1])} r="6" fill="#ff2e93" stroke="#fff" strokeWidth="2" />
+                                <circle cx={sx(Rpt[0])} cy={sy(Rpt[1])} r="6" fill="#ff2e93" stroke="#fff" strokeWidth="2" />
+                                <Lbl x={sx(L[0]) + (axis === 'x' ? 32 : -18)} y={sy(L[1]) - 14} size={12} color="#be185d">{`L(${L[0]}; ${L[1]})`}</Lbl>
+                                <Lbl x={sx(Rpt[0]) + (axis === 'x' ? 32 : 18)} y={sy(Rpt[1]) + 16} size={12} color="#be185d">{`R(${Rpt[0]}; ${Rpt[1]})`}</Lbl>
+                            </g>
+                        )}
+
+                        {/* Paso 4 / Final: Parábola completa */}
+                        {fin && (
+                            <g className="geo-in">
+                                <polyline points={pts.join(' ')} fill="none" stroke="#10b981" strokeWidth="4.5" filter="url(#glow)" />
+                                <Badge x={112} y={36} color="#059669">{`LR = ${lr} · F(${Fx}; ${Fy})`}</Badge>
+                            </g>
+                        )}
+
+                        {/* Animación de propiedad focal */}
+                        {animP && (
+                            <g>
+                                <line x1={sx(animP[0])} y1={sy(animP[1])} x2={sx(Fx)} y2={sy(Fy)} stroke="#0284c7" strokeWidth="3" />
+                                <line x1={sx(animP[0])} y1={sy(animP[1])} x2={sx(animD[0])} y2={sy(animD[1])} stroke="#0284c7" strokeWidth="3" strokeDasharray="5 4" />
+                                <circle cx={sx(animP[0])} cy={sy(animP[1])} r="7" fill="#0284c7" stroke="#fff" strokeWidth="2" />
+                                <Lbl x={W - 115} y={36} size={13} color="#0369a1">PF = d(P; directriz)</Lbl>
+                            </g>
+                        )}
+                    </GeoBox>
+                    <div className="flex flex-wrap items-center gap-1.5">
+                        <Stat label="Parámetro" value={R`p = ${p}`} color="#7c3aed" on={step >= 1} />
+                        <Stat label="Foco" value={R`F(${Fx}; ${Fy})`} color="#e11d48" on={step >= 1} />
+                        <Stat label="Lado Recto" value={R`LR = ${lr}`} color="#059669" on={step >= 2} />
+                        <BigBtn kind="cool" small onClick={() => { sfx('swoosh'); play(); say('Todo punto $P$ de la parábola está a la **misma distancia** del foco $F$ y de la recta directriz.'); }}>▶ Propiedad focal</BigBtn>
+                    </div>
+                </div>
+            );
+        };
+
+        const SCENE_MAP = { range: SceneRange, radq: SceneRadQuad, rade: SceneRadEven, quad: SceneQuadFunc, trig: SceneTrig, para: SceneParabola };
+
+        // =========================================================================
+        // 10. LABORATORIO 50/50 + OPACIDAD 100% EN RESOLUCIÓN MATEMÁTICA
+        // =========================================================================
+        const StepItem = ({ s, i, current }) => (
+            <div data-step={i} style={{ opacity: 1 }} className={`rounded-2xl px-3 py-2 border-[2.5px] transition-all ${s.final && current ? 'bg-gradient-to-br from-[#ecfdf5] to-[#d1fae5] border-[#10b981] animate-finalGlowNeon' : current ? 'bg-white border-[#ff2e93] shadow-[0_0_16px_rgba(255,46,147,0.35)] animate-fadeUp' : 'bg-white border-slate-200'}`}>
+                <div className={`flex items-center gap-2 text-[11px] sm:text-xs font-black uppercase tracking-wider ${s.final ? 'text-emerald-700' : 'text-[#c026d3]'}`}>
+                    <span className={`inline-flex items-center justify-center min-w-[1.5rem] h-6 px-1 rounded-lg text-white ${s.final ? 'bg-emerald-600' : 'bg-[#ff2e93]'}`}>{s.final ? '★' : i + 1}</span>
+                    {s.t}
+                </div>
+                <div className={`mt-1 flex flex-col gap-1 ${s.final ? 'm-final' : 'm-step'}`}>
+                    {s.tex.map((t, j) => <Tex key={j} block tex={s.final && j === s.tex.length - 1 ? R`\boxed{${t}}` : t} />)}
+                </div>
+            </div>
+        );
+
+        const Lab = ({ idx, setIdx, done, markDone, muted, toggleMute, goHome, openFormulas }) => {
+            const ex = EXERCISES[idx], steps = ex.steps, last = steps.length - 1;
+            const [stepRaw, setStep] = useState(0);
+            const step = Math.min(stepRaw, last);
+            const [msg, setMsg] = useState(null);
+            const [sceneKey, setSceneKey] = useState(0);
+            const [confetti, fire] = useConfetti();
+            const wb = useWhiteboard();
+            const boardRef = useRef(null);
+            const Scene = SCENE_MAP[ex.block];
+
+            const go = (n) => {
+                n = Math.max(0, Math.min(last, n));
+                setMsg(null); setStep(n);
+                if (n === last && step !== last) { sfx('success'); fire(); markDone(ex.id); }
+                else sfx(n < step ? 'pop-reverse' : 'pop');
+            };
+            const next = () => {
+                AudioController.init(); AudioController.startBGM();
+                if (step < last) go(step + 1);
+                else if (idx < EXERCISES.length - 1) { sfx('swoosh'); setIdx(idx + 1); }
+                else { sfx('swoosh'); goHome(); }
+            };
+            const prev = () => step > 0 && go(step - 1);
+            const reset = () => { sfx('swoosh'); setStep(0); setMsg(null); setSceneKey(k => k + 1); };
+
+            useEffect(() => {
+                const k = (e) => { if (e.target && /INPUT|TEXTAREA/.test(e.target.tagName)) return; if (e.key === 'ArrowRight') next(); if (e.key === 'ArrowLeft') prev(); };
+                window.addEventListener('keydown', k); return () => window.removeEventListener('keydown', k);
+            });
+            useEffect(() => {
+                const c = boardRef.current; if (!c) return;
+                const el = c.querySelector(`[data-step="${step}"]`);
+                if (el && c.scrollHeight > c.clientHeight + 2) c.scrollTo({ top: Math.max(0, el.offsetTop - 8), behavior: 'smooth' });
+            }, [step, idx]);
+
+            const say = useCallback((t) => setMsg(t), []);
+            const text = msg || steps[step].say;
+
+            return (
+                <div className="lab-shell relative z-10 flex flex-col gap-1.5 safe-x safe-t safe-b">
+                    {confetti}
+                    <header className="flex items-center gap-2">
+                        <button onClick={() => { sfx('swoosh'); goHome(); }} className="shrink-0 h-11 px-3 rounded-2xl bg-white/10 border-2 border-white/30 text-white flex items-center gap-1.5 font-black hover:bg-white/20"><Home size={20} /><span className="hidden sm:inline">Portada</span></button>
+                        <div className="flex-1 min-w-0">
+                            <div className="font-black text-sm sm:text-lg lg:text-xl leading-tight truncate">
+                                <span className="text-[#ffe600]">TuProfe20 Lab</span><span className="text-white/60"> · </span><span className="neon-text">Refuerzo Final Parte 2</span>
+                            </div>
+                            <div className="hide-short text-[11px] font-bold text-white/60 truncate">5.° Año · 30 ejercicios interactivos paso a paso</div>
+                        </div>
+                        <button onClick={() => { sfx('pop'); openFormulas(); }} className="shrink-0 h-11 px-3 rounded-2xl bg-indigo-500/80 border-2 border-indigo-300 text-white font-black text-xs sm:text-sm flex items-center gap-1.5 hover:bg-indigo-500"><BookIcon size={18} /><span className="hidden sm:inline">Fórmulas</span></button>
+                        <button onClick={toggleMute} aria-label="Sonido" className="shrink-0 w-11 h-11 rounded-2xl bg-white/10 border-2 border-white/30 text-white flex items-center justify-center hover:bg-white/20">{muted ? <VolumeX size={20} /> : <Volume2 size={20} />}</button>
+                    </header>
+
+                    {/* Selector de los 30 ejercicios (2 filas de 15 en desktop) */}
+                    <nav className="ex-nav" aria-label="Ejercicios del 1 al 30">
+                        {EXERCISES.map((e, i) => (
+                            <button key={e.id} onClick={() => { sfx('swoosh'); setIdx(i); }} title={`Ejercicio ${e.id}: ${e.short}`}
+                                className={`relative !min-w-0 !min-h-[34px] h-9 rounded-xl font-black text-xs sm:text-sm border-2 transition-all active:scale-95 ${i === idx ? 'text-[#0a0322] border-white scale-[1.04]' : 'bg-white/10 text-white border-white/20 hover:bg-white/20'}`}
+                                style={i === idx ? { background: e.color, boxShadow: `0 0 14px ${e.color}` } : {}}>
+                                {e.id}
+                                {done.includes(e.id) && <span className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-[#c6ff00] text-[#0a0322] text-[9px] leading-4 border border-[#0a0322]">✓</span>}
+                            </button>
+                        ))}
+                    </nav>
+
+                    <main className="lab-main">
+                        <div className="stage relative flex flex-col rounded-[1.5rem] overflow-hidden bg-white border-[4px] border-white shadow-[0_0_0_3px_rgba(255,61,242,0.8),0_0_28px_rgba(255,61,242,0.4)]">
+                            <div className="shrink-0 bg-[#0a0322] px-3 py-2 border-b-4" style={{ borderColor: ex.color }}>
+                                <div className="flex flex-wrap items-center justify-between gap-2">
+                                    <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg font-black text-xs sm:text-sm text-[#0a0322]" style={{ background: ex.color }}>{ex.emoji} Ejercicio {ex.id} · {ex.tag}</span>
+                                    {wb.toolbar}
+                                </div>
+                                <p className="mt-1.5 text-white font-extrabold text-sm sm:text-base leading-snug m-head"><Tx text={ex.stmt} hl="text-[#ffe600]" /></p>
+                            </div>
+
+                            {/* PANTALLA ESTRICTAMENTE 50 / 50 */}
+                            <div className="split relative flex-1 min-h-0">
+                                {wb.canvas}
+                                <section className="split-main scroll-y thin-scroll relative bg-slate-50 p-2.5 flex flex-col" aria-label="Gráfico interactivo">
+                                    <Scene key={ex.id + '-' + sceneKey} ex={ex} step={step} say={say} />
+                                </section>
+                                <aside className="split-side flex flex-col gap-2 p-2.5 bg-gradient-to-b from-[#f5e1ff] to-[#d9c2ff] text-slate-800">
+                                    <div className="flex items-center justify-between gap-2">
+                                        <span className="text-[11px] sm:text-xs font-black uppercase tracking-widest text-[#7c3aed]">Resolución paso a paso</span>
+                                        <div className="flex gap-1">{steps.map((_, i) => <span key={i} className={`h-2.5 rounded-full transition-all ${i <= step ? 'bg-[#ff2e93] w-5' : 'bg-white w-2.5'}`} />)}</div>
+                                    </div>
+                                    <div ref={boardRef} className="relative scroll-y thin-scroll flex-1 min-h-0 flex flex-col gap-1.5 pr-0.5">
+                                        {steps.slice(0, step + 1).map((s, i) => <StepItem key={ex.id + '-' + i} s={s} i={i} current={i === step} />)}
+                                    </div>
+                                    <RobotSays text={text} step={step} maxSteps={last} highlight={!!msg} />
+                                    <div className="flex gap-1.5 items-stretch">
+                                        <BigBtn kind="violet" onClick={prev} disabled={step === 0} className="px-3"><ChevronLeft size={18} /><span className="hidden sm:inline">Anterior</span></BigBtn>
+                                        <div className="shrink-0 min-w-[3rem] rounded-2xl bg-[#7c3aed] text-white font-black flex items-center justify-center text-xs sm:text-sm px-1.5">{step + 1}/{steps.length}</div>
+                                        <BigBtn kind={step === last ? 'ok' : 'hot'} onClick={next} className="flex-1 min-w-0">
+                                            <span className="truncate">{step < last ? '¡Siguiente paso!' : idx < EXERCISES.length - 1 ? `¡Ejercicio ${ex.id + 1}!` : '¡Terminé los 30!'}</span><ChevronRight size={18} />
+                                        </BigBtn>
+                                    </div>
+                                    <div className="grid grid-cols-2 gap-1.5">
+                                        <BigBtn kind="lime" small onClick={() => go(last)} disabled={step === last}>👁️ Ver todo</BigBtn>
+                                        <BigBtn kind="light" small onClick={reset}>↺ Reiniciar</BigBtn>
+                                    </div>
+                                </aside>
+                            </div>
+                        </div>
+                    </main>
+                </div>
+            );
+        };
+
+        // =========================================================================
+        // 11. PORTADA CON FILTROS POR BLOQUE TEMÁTICO
+        // =========================================================================
+        const Cover = ({ start, done, muted, toggleMute, openFormulas }) => {
+            const [filter, setFilter] = useState('all');
+            const list = filter === 'all' ? EXERCISES : EXERCISES.filter(e => e.block === filter);
+            return (
+                <div className="relative z-10 screen-min flex flex-col safe-x safe-t safe-b">
+                    <div className="flex justify-end gap-2">
+                        <button onClick={() => { sfx('pop'); openFormulas(); }} className="h-11 px-3 rounded-2xl bg-indigo-500/80 border-2 border-indigo-300 text-white font-black text-sm flex items-center gap-1.5"><BookIcon size={18} /> Fórmulas</button>
+                        <button onClick={toggleMute} className="w-11 h-11 rounded-2xl bg-white/10 border-2 border-white/30 text-white flex items-center justify-center">{muted ? <VolumeX size={20} /> : <Volume2 size={20} />}</button>
+                    </div>
+                    <div className="flex-1 w-full max-w-[110rem] mx-auto flex flex-col items-center gap-3 pb-6">
+                        <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/10 border-2 border-yellow-300/70 font-black text-[#ffe600] text-sm"><Rocket size={18} /> TuProfe20 Lab · 5.° Año</div>
+                        <h1 className="text-center font-black uppercase tracking-tight leading-[0.95] text-3xl sm:text-5xl lg:text-6xl">
+                            <span className="neon-text-big">Refuerzo Final de Matemática</span><br /><span className="neon-text-big">Parte Dos · 30 Ejercicios</span>
+                        </h1>
+                        <p className="text-center text-white/85 font-extrabold text-sm sm:text-base">Funciones (rango, radicales y cuadráticas) · Trigonometría · Parábola y lado recto</p>
+                        <BigBtn kind="hot" onClick={() => start(0)} className="text-base sm:text-lg px-8 shadow-[0_0_24px_rgba(255,46,147,0.6)]">🚀 ¡Empezar desde el Ejercicio 1!</BigBtn>
+
+                        {/* Filtros por bloque */}
+                        <div className="flex flex-wrap justify-center gap-1.5 mt-1">
+                            {BLOCKS.map(b => (
+                                <button key={b.id} onClick={() => { sfx('pop'); setFilter(b.id); }}
+                                    className={`px-3 py-1.5 rounded-xl font-black text-xs sm:text-sm border-2 transition-all ${filter === b.id ? 'text-[#0a0322] border-white scale-105' : 'bg-white/10 text-white border-white/25 hover:bg-white/20'}`}
+                                    style={filter === b.id ? { background: b.color } : {}}>
+                                    {b.name}
+                                </button>
+                            ))}
+                        </div>
+
+                        <div className="w-full grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-2.5 mt-1">
+                            {list.map(e => {
+                                const realIdx = EXERCISES.findIndex(x => x.id === e.id);
+                                return (
+                                    <button key={e.id} onClick={() => start(realIdx)} className="group relative text-left rounded-2xl border-[2.5px] border-white/25 bg-white/10 backdrop-blur-md p-2.5 hover:border-yellow-300 hover:-translate-y-1 transition-all overflow-hidden flex flex-col gap-1.5">
+                                        <div className="absolute inset-0 opacity-25 pointer-events-none" style={{ background: `linear-gradient(135deg, ${e.color}, transparent 70%)` }} />
+                                        <div className="relative flex items-center gap-2">
+                                            <span className="shrink-0 w-9 h-9 rounded-xl flex items-center justify-center font-black text-base text-[#0a0322]" style={{ background: e.color }}>{e.id}</span>
+                                            <div className="min-w-0 flex-1">
+                                                <div className="font-black text-white text-xs sm:text-sm leading-tight truncate">{e.emoji} {e.short}</div>
+                                                <div className="text-[11px] font-bold text-white/65 truncate">{e.tag}</div>
+                                            </div>
+                                            {done.includes(e.id) && <span className="shrink-0 w-6 h-6 rounded-full bg-[#c6ff00] text-[#0a0322] font-black flex items-center justify-center text-xs">✓</span>}
+                                        </div>
+                                        <div className="relative rounded-xl bg-white/95 px-2 py-1 m-card text-center overflow-hidden"><Tex tex={e.preview} /></div>
+                                    </button>
+                                );
+                            })}
+                        </div>
+                    </div>
+                </div>
+            );
+        };
+
+        // =========================================================================
+        // 12. APP PRINCIPAL
+        // =========================================================================
+        const App = () => {
+            const [view, setView] = useState('cover');
+            const [idx, setIdx] = useState(0);
+            const [muted, setMuted] = useState(false);
+            const [showFormulas, setShowFormulas] = useState(false);
+            const [done, setDone] = useState(() => { try { return JSON.parse(localStorage.getItem('tp20_refuerzo2_30') || '[]'); } catch (e) { return []; } });
+            const markDone = useCallback((id) => setDone(d => {
+                if (d.includes(id)) return d;
+                const n = [...d, id];
+                try { localStorage.setItem('tp20_refuerzo2_30', JSON.stringify(n)); } catch (e) {}
+                return n;
+            }), []);
+
+            useEffect(() => {
+                const h = () => { AudioController.init(); AudioController.startBGM(); };
+                window.addEventListener('pointerdown', h, { once: true });
+                return () => window.removeEventListener('pointerdown', h);
+            }, []);
+
+            const toggleMute = () => { AudioController.init(); setMuted(AudioController.toggleMute()); };
+            const start = (i) => { AudioController.init(); AudioController.startBGM(); sfx('swoosh'); setIdx(i); setView('lab'); window.scrollTo(0, 0); };
+
+            return (
+                <div className="app-bg relative screen-min overflow-x-hidden font-['Nunito']">
+                    <FloatingBackground />
+                    <FormulasModal open={showFormulas} onClose={() => setShowFormulas(false)} />
+                    {view === 'cover'
+                        ? <Cover start={start} done={done} muted={muted} toggleMute={toggleMute} openFormulas={() => setShowFormulas(true)} />
+                        : <Lab key={idx} idx={idx} setIdx={(i) => { setIdx(i); window.scrollTo(0, 0); }} done={done} markDone={markDone} muted={muted} toggleMute={toggleMute} goHome={() => { setView('cover'); window.scrollTo(0, 0); }} openFormulas={() => setShowFormulas(true)} />}
+                </div>
+            );
+        };
+
+        ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+    </script>
+</body>
+</html>
